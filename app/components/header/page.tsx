@@ -20,6 +20,7 @@ import {
   UserCheck,
   UserRound,
   Users,
+  CalendarPlus,
 } from "lucide-react";
 import { useAuth, homeOf } from "@/app/lib/auth";
 import { useAvatar } from "@/app/lib/avatar";
@@ -163,6 +164,10 @@ export default function Header() {
                       <Link href="/admin_exam" className={itemClass}>
                         <CalendarClock size={16} />
                         Exam session
+                      </Link>
+                      <Link href="/admin_special_exam" className={itemClass}>
+                        <CalendarPlus size={16} />
+                        Special exam
                       </Link>
                       <Link href="/admin_assessment" className={itemClass}>
                         <ClipboardCheck size={16} />

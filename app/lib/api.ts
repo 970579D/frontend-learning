@@ -79,19 +79,6 @@ export type SkillData = {
   create_date: string;
 };
 
-export type ExamSession = {
-  uuid: string;
-  exam_time: string;
-  skill: string;
-  total_score: number;
-  pass_percent: number;
-  pass_score: number;
-  status: "open" | "closed" | "finished";
-  booking_count: number;
-  booked: boolean;
-  passed: boolean;
-};
-
 export type ExamBooking = {
   uuid: string;
   username: string;
@@ -254,6 +241,30 @@ export type CoachSpecial = {
   interest_time: string | null;
 };
 
+export type ExamSession = {
+  uuid: string;
+  exam_time: string;
+  skill: string;
+  session_type: "normal" | "special";
+  total_score: number;
+  pass_percent: number;
+  pass_score: number;
+  status: "open" | "closed" | "finished";
+  booking_count: number;
+  booked: boolean;
+  passed: boolean;
+};
+
+export type SpecialTimeOption = {
+  exam_time: string;
+  coaches: string[];
+};
+
+export type SpecialSkillOption = {
+  skill: string;
+  times: SpecialTimeOption[];
+};
+
 
 export type SpecialStatus = "waiting" | "finding_coach" | "approved" | "rejected";
 
@@ -344,7 +355,8 @@ export const api = {
     request<SkillData>("/skill", json("POST", { skill_name, category_name })),
   exam_create_session: (body: { skill: string; exam_time: string; total_score: number; pass_percent: number }) =>
     request<ExamSession>("/exam/session", json("POST", body)),
-  exam_sessions: () => request<ExamSession[]>("/exam/session"),
+  exam_sessions: (type: "normal" | "special" = "normal") =>
+    request<ExamSession[]>(`/exam/session?session_type=${type}`),
   exam_set_status: (uuid: string, status: ExamSession["status"]) =>
     request<ExamSession>(`/exam/session/${uuid}/status`, json("PUT", { status })),
   exam_session_bookings: (uuid: string) =>
@@ -391,4 +403,7 @@ export const api = {
     request<CoachSpecial[]>(`/request/special/coach/${enc(username)}`),
   special_interest: (body: { username: string; request_uuid: string; date: string; time: string }) =>
     request<InterestedCoach>("/request/special/interest", json("POST", body)),
+  exam_special_options: () => request<SpecialSkillOption[]>("/exam/special/options"),
+  exam_special_create: (body: { skill: string; exam_time: string; total_score: number; pass_percent: number }) =>
+    request<ExamSession>("/exam/special/session", json("POST", body)),
 };

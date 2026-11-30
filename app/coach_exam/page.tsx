@@ -16,6 +16,11 @@ async function fetchAll(username: string) {
   return { o, m };
 }
 
+const normalCard =
+  "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4";
+const specialCard =
+  "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-900/60 bg-red-950/30 p-4";
+
 export default function CoachExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
@@ -68,6 +73,38 @@ export default function CoachExamPage() {
     return <p className="mt-24 text-center text-gray-400">Loading...</p>;
   }
 
+  const normalSessions = open.filter((s) => s.session_type !== "special");
+  const specialSessions = open.filter((s) => s.session_type === "special");
+
+  function renderOpen(s: ExamSession) {
+    const special = s.session_type === "special";
+
+    return (
+      <li key={s.uuid} className={special ? specialCard : normalCard}>
+        <div>
+          <p className="font-semibold text-white">{s.skill}</p>
+          <p className="text-sm text-gray-400">{fmt(s.exam_time)}</p>
+          <p className="text-xs text-gray-500">
+            Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
+          </p>
+        </div>
+
+        {s.passed ? (
+          <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">Passed</span>
+        ) : (
+          <button
+            type="button"
+            disabled={s.booked}
+            onClick={() => book(s.uuid)}
+            className="rounded bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
+          >
+            {s.booked ? "Booked" : "Book"}
+          </button>
+        )}
+      </li>
+    );
+  }
+
   return (
     <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
       <div className="mb-6 flex items-center justify-between">
@@ -90,10 +127,7 @@ export default function CoachExamPage() {
       ) : (
         <ul className="mb-8 flex flex-col gap-3">
           {mine.map((b) => (
-            <li
-              key={b.uuid}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4"
-            >
+            <li key={b.uuid} className={normalCard}>
               <div>
                 <p className="font-semibold text-white">{b.skill}</p>
                 <p className="text-sm text-gray-400">{fmt(b.exam_time)}</p>
@@ -128,40 +162,21 @@ export default function CoachExamPage() {
       )}
 
       <h2 className="mb-3 text-sm text-gray-400">Open exam sessions</h2>
-      {open.length === 0 ? (
-        <p className="rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-500">
+      {normalSessions.length === 0 ? (
+        <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-500">
           No open sessions
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {open.map((s) => (
-            <li
-              key={s.uuid}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4"
-            >
-              <div>
-                <p className="font-semibold text-white">{s.skill}</p>
-                <p className="text-sm text-gray-400">{fmt(s.exam_time)}</p>
-                <p className="text-xs text-gray-500">
-                  Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
-                </p>
-              </div>
+        <ul className="mb-8 flex flex-col gap-3">{normalSessions.map(renderOpen)}</ul>
+      )}
 
-              {s.passed ? (
-                <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">Passed</span>
-              ) : (
-                <button
-                  type="button"
-                  disabled={s.booked}
-                  onClick={() => book(s.uuid)}
-                  className="rounded bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
-                >
-                  {s.booked ? "Booked" : "Book"}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+      <h2 className="mb-3 text-sm text-red-300">Special exam sessions</h2>
+      {specialSessions.length === 0 ? (
+        <p className="rounded-2xl border border-red-900/60 bg-red-950/30 p-6 text-center text-gray-500">
+          No special sessions
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">{specialSessions.map(renderOpen)}</ul>
       )}
 
       <Modal
