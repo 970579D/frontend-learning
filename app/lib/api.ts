@@ -229,18 +229,6 @@ export type AdminSpecialRequest = SpecialRequest & {
   interests: InterestedCoach[];
 };
 
-export type CoachSpecial = {
-  uuid: string;
-  skill_name: string;
-  category: string;
-  description: string;
-  create_date: string;
-  interest_count: number;
-  interested: boolean;
-  interest_date: string | null;
-  interest_time: string | null;
-};
-
 export type ExamSession = {
   uuid: string;
   exam_time: string;
@@ -267,6 +255,29 @@ export type SpecialSkillOption = {
 
 
 export type SpecialStatus = "waiting" | "finding_coach" | "approved" | "rejected";
+
+export type SpecialExam = {
+  uuid: string;
+  exam_time: string;
+  total_score: number;
+  pass_percent: number;
+  pass_score: number;
+  booked: boolean;
+  passed: boolean;
+};
+
+export type CoachSpecial = {
+  uuid: string;
+  skill_name: string;
+  category: string;
+  description: string;
+  create_date: string;
+  interest_count: number;
+  interested: boolean;
+  interest_date: string | null;
+  interest_time: string | null;
+  exams: SpecialExam[];
+};
 
 export const isSuccess = (res: ApiResponse<unknown>) =>
   res.status === "success" && res.data !== null;
