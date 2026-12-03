@@ -170,7 +170,7 @@ export type MatchCoach = {
   total_attempt: number;
 };
 
-export type LearnerMatch = LearnerRequest & { coaches: MatchCoach[] };
+export type LearnerMatch = LearnerRequest & { special: boolean; coaches: MatchCoach[] };
 
 export type MatchRequest = {
   uuid: string;

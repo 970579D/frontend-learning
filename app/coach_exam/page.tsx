@@ -6,8 +6,7 @@ import { RefreshCw } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ExamBooking, ExamSession, isSuccess } from "@/app/lib/api";
-
-const fmt = (iso: string) => new Date(iso).toLocaleString();
+import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
@@ -81,7 +80,7 @@ export default function CoachExamPage() {
       <li key={s.uuid} className={s.session_type === "special" ? specialCard : normalCard}>
         <div>
           <p className="font-semibold text-white">{s.skill}</p>
-          <p className="text-sm text-gray-400">{fmt(s.exam_time)}</p>
+          <p className="text-sm text-gray-400">{formatDateTime(s.exam_time)}</p>
           <p className="text-xs text-gray-500">
             Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
           </p>
@@ -101,6 +100,10 @@ export default function CoachExamPage() {
         )}
       </li>
     );
+  }
+
+  function fmt(exam_time: string): import("react").ReactNode {
+    throw new Error("Function not implemented.");
   }
 
   return (
@@ -128,12 +131,12 @@ export default function CoachExamPage() {
             <li key={b.uuid} className={b.session_type === "special" ? specialCard : normalCard}>
               <div>
                 <p className="font-semibold text-white">{b.skill}</p>
-                <p className="text-sm text-gray-400">{fmt(b.exam_time)}</p>
+                <p className="text-sm text-gray-400">{formatDateTime(b.exam_time)}</p>
               </div>
 
               {b.assessed ? (
                 <span className="rounded-full bg-blue-900/60 px-3 py-1 text-xs text-blue-300">
-                  Exam finished
+                  Finished
                 </span>
               ) : b.verified ? (
                 <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">

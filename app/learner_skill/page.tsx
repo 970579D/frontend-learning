@@ -16,8 +16,6 @@ import { formatDateTime } from "../lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
-const fmt = (iso: string) => new Date(iso).toLocaleDateString();
-
 const specialCls = {
   waiting: "bg-amber-900/50 text-amber-300",
   finding_coach: "bg-blue-900/50 text-blue-300",
@@ -229,7 +227,7 @@ export default function LearnerSkillPage() {
                       </span>
                     </div>
                     <p className="text-xs text-gray-500">
-                      {s.category} · {fmt(s.create_date)}
+                      {s.category} · {formatDateTime(s.create_date)}
                     </p>
                     {s.description && <p className="mt-2 text-sm text-gray-400">{s.description}</p>}
                   </li>

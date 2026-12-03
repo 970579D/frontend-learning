@@ -6,10 +6,10 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SkillData } from "@/app/lib/api";
+import { formatDateTime } from "../lib/utils";
 
 const inputClass =
   "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
-const fmt = (iso: string) => new Date(iso).toLocaleString();
 const statusCls = {
   open: "bg-emerald-900/60 text-emerald-300",
   closed: "bg-gray-800 text-gray-300",
@@ -141,7 +141,7 @@ export default function AdminExamPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-white">{s.skill}</h2>
-            <p className="text-sm text-gray-400">{fmt(s.exam_time)}</p>
+            <p className="text-sm text-gray-400">{formatDateTime(s.exam_time)}</p>
             <p className="text-xs text-gray-500">
               Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
             </p>

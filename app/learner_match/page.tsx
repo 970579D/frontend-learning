@@ -3,17 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, RefreshCw, UserRound } from "lucide-react";
+import { RefreshCw, UserRound } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import PhoneButton from "@/app/components/phone_button/page";
 import { useAuth } from "@/app/lib/auth";
 import { labelOf } from "@/app/lib/requirement";
 import { roleTheme } from "@/app/lib/theme";
 import { api, imageUrl, isSuccess, LearnerMatch, MatchCoach } from "@/app/lib/api";
+import { formatDateTime } from "../lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
-
-const fmt = (iso: string) => new Date(iso).toLocaleDateString();
 
 function CoachCard({ coach, rank, learner }: { coach: MatchCoach; rank: number; learner: string }) {
   const photo = imageUrl(coach.image_path);
@@ -140,7 +139,7 @@ export default function LearnerMatchPage() {
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          You have not requested a skill yet.{" "}
+          Nothing to show yet. Choose a skill, or wait until a coach passes a skill you requested.{" "}
           <Link href="/learner_skill" className="text-blue-400 hover:underline">
             Choose a skill
           </Link>
@@ -148,10 +147,17 @@ export default function LearnerMatchPage() {
       ) : (
         <div className="flex flex-col gap-4">
           {items.map((r) => (
-            <section key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+            <section
+              key={r.uuid}
+              className={`rounded-2xl border p-5 ${
+                r.special ? "border-red-900/60 bg-red-950/30" : "border-gray-800 bg-gray-900"
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-white">{r.skill}</h2>
-                <span className="text-xs text-gray-500">requested {fmt(r.create_date)}</span>
+                <span className="text-xs text-gray-500">
+                  {r.special ? "special skill · " : ""}requested {formatDateTime(r.create_date)}
+                </span>
               </div>
 
               {r.description && <p className="mt-2 text-sm text-gray-400">Learning for: {r.description}</p>}
@@ -161,7 +167,7 @@ export default function LearnerMatchPage() {
                   No coach has passed this skill yet. Check again later.
                 </p>
               ) : (
-                <ul className="mt-2 divide-y divide-gray-800">
+                <ul className={`mt-2 divide-y ${r.special ? "divide-red-900/40" : "divide-gray-800"}`}>
                   {r.coaches.map((c, i) => (
                     <CoachCard key={c.username} coach={c} rank={i + 1} learner={username} />
                   ))}
