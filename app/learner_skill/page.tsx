@@ -12,6 +12,7 @@ import { roleTheme } from "@/app/lib/theme";
 import {
   api, CategoryData, isSuccess, LearnerRequest, SkillData, SpecialRequest,
 } from "@/app/lib/api";
+import { formatDateTime } from "../lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
@@ -38,6 +39,7 @@ export default function LearnerSkillPage() {
   const [skills, setSkills] = useState<SkillData[]>([]);
   const [requests, setRequests] = useState<LearnerRequest[]>([]);
   const [special, setSpecial] = useState<SpecialRequest[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [sending, setSending] = useState(false);
@@ -66,6 +68,7 @@ export default function LearnerSkillPage() {
       if (isSuccess(r)) setRequests(r.data ?? []);
       else setNotice({ type: "error", message: r.message });
       if (isSuccess(sp)) setSpecial(sp.data ?? []);
+      setLoaded(true);
     });
 
     return () => {
@@ -162,13 +165,20 @@ export default function LearnerSkillPage() {
               </p>
               <button
                 type="button"
+                disabled={categories.length === 0}
                 onClick={() => setSpecialOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 ${roleTheme.learner.solid}`}
+                className={`inline-flex items-center gap-1.5 rounded px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 ${roleTheme.learner.solid}`}
               >
                 <Lightbulb size={16} />
                 Request a special skill
               </button>
             </div>
+
+            {loaded && categories.length === 0 && (
+              <p className="mt-3 text-xs text-gray-500">
+                Special skill requests are not available yet. The admin has not added any category.
+              </p>
+            )}
           </div>
         </div>
 
@@ -198,7 +208,7 @@ export default function LearnerSkillPage() {
                         Requested
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500">{fmt(r.create_date)}</p>
+                    <p className="text-xs text-gray-500">{formatDateTime(r.create_date)}</p>
                     {r.description && <p className="mt-2 text-sm text-gray-400">{r.description}</p>}
                   </li>
                 ))}

@@ -1,152 +1,265 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, RefreshCw } from "lucide-react";
-import InterestModal from "@/app/components/interest/page";
+import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
-import { roleTheme } from "@/app/lib/theme";
-import { formatDate, formatDateTime, formatDayString } from "@/app/lib/utils";
-import { api, CoachSpecial, isSuccess } from "@/app/lib/api";
+import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SpecialSkillOption } from "@/app/lib/api";
+
+const inputClass =
+  "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
+const fmt = (iso: string) => new Date(iso).toLocaleString();
+const statusCls = {
+  open: "bg-emerald-900/60 text-emerald-300",
+  closed: "bg-gray-800 text-gray-300",
+  finished: "bg-blue-900/60 text-blue-300",
+} as const;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const optionLabel = (iso: string, coaches: string[]) => {
+  const d = new Date(iso);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())} (${coaches.join(", ")})`;
+};
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
-export default function CoachSpecialSkillPage() {
+export default function AdminSpecialExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
-  const [items, setItems] = useState<CoachSpecial[]>([]);
-  const [target, setTarget] = useState<CoachSpecial | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [sessions, setSessions] = useState<ExamSession[]>([]);
+  const [options, setOptions] = useState<SpecialSkillOption[]>([]);
+  const [form, setForm] = useState({ skill: "", exam_time: "", total_score: "100", pass_percent: "50" });
+  const [openUuids, setOpenUuids] = useState<string[]>([]);
+  const [bookings, setBookings] = useState<Record<string, ExamBooking[]>>({});
   const [notice, setNotice] = useState<Notice>(null);
-  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     if (!ready) return;
-    if (!user || user.role !== "coach") {
-      router.replace("/coach_login");
+    if (!user || user.role !== "admin") {
+      router.replace("/admin_login");
       return;
     }
-
-    let cancelled = false;
-
-    api.special_coach(user.username).then((res) => {
-      if (cancelled) return;
-      if (isSuccess(res)) setItems(res.data ?? []);
-      else setNotice({ type: "error", message: res.message });
+    Promise.all([api.exam_sessions("special"), api.exam_special_options()]).then(([s, o]) => {
+      if (isSuccess(s)) setSessions(s.data ?? []);
+      if (isSuccess(o)) setOptions(o.data ?? []);
     });
+  }, [ready, user, router]);
 
-    const onFocus = () => setTick((t) => t + 1);
-    window.addEventListener("focus", onFocus);
+  const showError = (res: ApiResponse<unknown>) =>
+    setNotice({ type: "error", message: res.message });
 
-    return () => {
-      cancelled = true;
-      window.removeEventListener("focus", onFocus);
-    };
-  }, [ready, user, router, tick]);
-
-  async function saveInterest(data: { date: string; time: string }) {
-    if (!user || !target) return;
-
-    setSaving(true);
-    const res = await api.special_interest({
-      username: user.username,
-      request_uuid: target.uuid,
-      ...data,
-    });
-    setSaving(false);
-
-    if (isSuccess(res)) setTarget(null);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
-    if (isSuccess(res)) setTick((t) => t + 1);
+  async function refreshSessions() {
+    const res = await api.exam_sessions("special");
+    if (isSuccess(res)) setSessions(res.data ?? []);
   }
 
-  async function book(sessionUuid: string) {
-    if (!user) return;
-    const res = await api.exam_book(user.username, sessionUuid);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
-    if (isSuccess(res)) setTick((t) => t + 1);
+  async function loadBookings(uuid: string) {
+    const res = await api.exam_session_bookings(uuid);
+    setBookings((prev) => ({ ...prev, [uuid]: isSuccess(res) ? res.data ?? [] : [] }));
   }
 
-  if (!ready || !user || user.role !== "coach") {
+  async function createSession(e: FormEvent) {
+    e.preventDefault();
+    const res = await api.exam_special_create({
+      skill: form.skill,
+      exam_time: form.exam_time,
+      total_score: Number(form.total_score),
+      pass_percent: Number(form.pass_percent),
+    });
+    if (!isSuccess(res)) return showError(res);
+
+    setNotice({ type: "success", message: res.message });
+    setForm({ ...form, exam_time: "" });
+    await refreshSessions();
+  }
+
+  async function toggle(uuid: string) {
+    if (openUuids.includes(uuid)) {
+      setOpenUuids((list) => list.filter((u) => u !== uuid));
+      return;
+    }
+    setOpenUuids((list) => [...list, uuid]);
+    await loadBookings(uuid);
+  }
+
+  async function changeStatus(uuid: string, status: ExamSession["status"]) {
+    const res = await api.exam_set_status(uuid, status);
+    if (!isSuccess(res)) return showError(res);
+    await refreshSessions();
+  }
+
+  async function verify(b: ExamBooking) {
+    const res = await api.exam_verify(b.uuid, true);
+    if (!isSuccess(res)) return showError(res);
+    await loadBookings(b.session_uuid);
+  }
+
+  if (!ready || !user || user.role !== "admin") {
     return <p className="mt-24 text-center text-gray-400">Loading...</p>;
   }
 
-  return (
-    <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-white">Special skill</h1>
-          <p className="mt-1 text-sm text-gray-400">
-            Learners asked for these skills. Join an exam that is already scheduled, or choose a date and time.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setTick((t) => t + 1)}
-          className="flex items-center gap-1 rounded border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-800"
-        >
-          <RefreshCw size={14} />
-          Refresh
-        </button>
-      </div>
+  const times = options.find((o) => o.skill === form.skill)?.times ?? [];
 
-      {items.length === 0 ? (
-        <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          No special skill is looking for a coach right now
+  return (
+    <div className="mx-auto mt-10 w-full max-w-4xl px-4 pb-16">
+      <h1 className="mb-6 text-2xl font-semibold text-white">Special exam sessions</h1>
+
+      {options.length === 0 ? (
+        <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-sm text-gray-400">
+          No special skill has an interested coach yet. Start finding a coach on Requested skill first.
         </p>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {items.map((r) => (
-            <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
-                  <p className="text-sm text-gray-400">Category: {r.category}</p>
+        <form
+          onSubmit={createSession}
+          className="mb-8 flex flex-col gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:flex-row sm:flex-wrap sm:items-end"
+        >
+          <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-gray-400">
+            Skill
+            <select
+              className={inputClass}
+              value={form.skill}
+              onChange={(e) => setForm({ ...form, skill: e.target.value, exam_time: "" })}
+              required
+            >
+              <option value="">Choose a skill</option>
+              {options.map((o) => (
+                <option key={o.skill} value={o.skill}>
+                  {o.skill}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-gray-400">
+            Date and time
+            <select
+              className={inputClass}
+              value={form.exam_time}
+              onChange={(e) => setForm({ ...form, exam_time: e.target.value })}
+              disabled={!form.skill}
+              required
+            >
+              <option value="">{form.skill ? "Choose a time" : "Choose a skill first"}</option>
+              {times.map((t) => (
+                <option key={t.exam_time} value={t.exam_time}>
+                  {optionLabel(t.exam_time, t.coaches)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
+            Total score
+            <input
+              type="number"
+              min={1}
+              max={1000}
+              className={inputClass}
+              value={form.total_score}
+              onChange={(e) => setForm({ ...form, total_score: e.target.value })}
+              required
+            />
+          </label>
+
+          <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
+            Pass percent
+            <input
+              type="number"
+              min={1}
+              max={100}
+              className={inputClass}
+              value={form.pass_percent}
+              onChange={(e) => setForm({ ...form, pass_percent: e.target.value })}
+              required
+            />
+          </label>
+
+          <button className="rounded bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-500">
+            Create
+          </button>
+        </form>
+      )}
+
+      {sessions.length === 0 ? (
+        <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
+          No special exam sessions yet
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {sessions.map((s) => {
+            const isOpen = openUuids.includes(s.uuid);
+            const list = bookings[s.uuid] ?? [];
+
+            return (
+              <div key={s.uuid} className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">{s.skill}</h2>
+                    <p className="text-sm text-red-100/80">{fmt(s.exam_time)}</p>
+                    <p className="text-xs text-red-200/60">
+                      Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>{s.status}</span>
+                    <select
+                      value={s.status}
+                      onChange={(e) => changeStatus(s.uuid, e.target.value as ExamSession["status"])}
+                      className="rounded border border-gray-700 bg-gray-800 p-1 text-xs text-gray-200"
+                    >
+                      <option value="open">open</option>
+                      <option value="closed">closed</option>
+                      <option value="finished">finished</option>
+                    </select>
+                  </div>
                 </div>
-                <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">
-                  Finding a coach
-                </span>
-              </div>
 
-              {r.description && <p className="mt-3 text-sm text-gray-300">{r.description}</p>}
+                <button
+                  type="button"
+                  onClick={() => toggle(s.uuid)}
+                  className="mt-3 flex items-center gap-1 text-sm text-red-100/80 hover:text-white"
+                >
+                  <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
+                  {s.booking_count} booking{s.booking_count === 1 ? "" : "s"}
+                </button>
 
-              <p className="mt-3 text-xs text-gray-500">
-                requested {formatDate(r.create_date)} · {r.interest_count} coach
-                {r.interest_count === 1 ? "" : "es"} interested
-              </p>
+                {isOpen && (
+                  <ul className="mt-3 divide-y divide-red-500/20 text-sm">
+                    {list.length === 0 && <li className="py-2 text-red-100/60">No bookings</li>}
 
-              <div className="mt-4 border-t border-gray-800 pt-4">
-                <p className="text-xs text-gray-500">Scheduled exams for this skill</p>
-
-                {r.exams.length === 0 ? (
-                  <p className="mt-2 text-sm text-gray-600">No exam is scheduled for this skill yet</p>
-                ) : (
-                  <ul className="mt-2 flex flex-col gap-2">
-                    {r.exams.map((x) => (
-                      <li
-                        key={x.uuid}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-800/50 p-3"
-                      >
-                        <div>
-                          <p className="text-sm text-gray-100">{formatDateTime(x.exam_time)}</p>
-                          <p className="text-xs text-gray-500">
-                            Total score {x.total_score} · pass {x.pass_percent}% ({x.pass_score})
-                          </p>
+                    {list.map((b, index) => (
+                      <li key={b.uuid} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="w-6 text-right text-red-100/60">{index + 1}.</span>
+                          <span className="text-gray-100">{b.username}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs ${
+                              b.verified
+                                ? "bg-emerald-900/60 text-emerald-300"
+                                : b.checked_in
+                                  ? "bg-amber-900/50 text-amber-300"
+                                  : "bg-gray-800 text-gray-400"
+                            }`}
+                          >
+                            {b.verified ? "Attended" : b.checked_in ? "Checked in" : "Not checked in"}
+                          </span>
+                          {b.assessed && (
+                            <span className="rounded-full bg-blue-900/60 px-2 py-0.5 text-xs text-blue-300">
+                              Assessed
+                            </span>
+                          )}
                         </div>
 
-                        {x.passed ? (
-                          <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">
-                            Passed
-                          </span>
-                        ) : (
+                        {b.checked_in && !b.verified && (
                           <button
                             type="button"
-                            disabled={x.booked}
-                            onClick={() => book(x.uuid)}
-                            className="rounded bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
+                            onClick={() => verify(b)}
+                            className="rounded border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:bg-gray-800"
                           >
-                            {x.booked ? "Booked" : "Join exam"}
+                            Verify
                           </button>
                         )}
                       </li>
@@ -154,37 +267,9 @@ export default function CoachSpecialSkillPage() {
                   </ul>
                 )}
               </div>
-
-              <div className="mt-4 flex justify-end">
-                {r.interested ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/60 px-4 py-1.5 text-sm text-emerald-300">
-                    <CalendarCheck size={14} />
-                    Interested · {formatDayString(r.interest_date)} {r.interest_time}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setTarget(r)}
-                    className={`inline-flex items-center gap-1.5 rounded px-4 py-1.5 text-sm font-medium text-white transition hover:brightness-110 ${roleTheme.coach.solid}`}
-                  >
-                    <CalendarCheck size={14} />
-                    Interested to exam
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {target && (
-        <InterestModal
-          key={target.uuid}
-          skill={target.skill_name}
-          loading={saving}
-          onSubmit={saveInterest}
-          onCancel={() => setTarget(null)}
-        />
+            );
+          })}
+        </div>
       )}
 
       <Modal

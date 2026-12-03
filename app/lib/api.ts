@@ -79,18 +79,6 @@ export type SkillData = {
   create_date: string;
 };
 
-export type ExamBooking = {
-  uuid: string;
-  username: string;
-  session_uuid: string;
-  skill: string;
-  exam_time: string;
-  session_status: "open" | "closed" | "finished";
-  checked_in: boolean;
-  verified: boolean;
-  assessed: boolean;
-};
-
 export type ExamResult = {
   username: string;
   skill: string;
@@ -277,6 +265,19 @@ export type CoachSpecial = {
   interest_date: string | null;
   interest_time: string | null;
   exams: SpecialExam[];
+};
+
+export type ExamBooking = {
+  uuid: string;
+  username: string;
+  session_uuid: string;
+  skill: string;
+  exam_time: string;
+  session_status: "open" | "closed" | "finished";
+  session_type: "normal" | "special";
+  checked_in: boolean;
+  verified: boolean;
+  assessed: boolean;
 };
 
 export const isSuccess = (res: ApiResponse<unknown>) =>

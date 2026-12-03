@@ -77,10 +77,8 @@ export default function CoachExamPage() {
   const specialSessions = open.filter((s) => s.session_type === "special");
 
   function renderOpen(s: ExamSession) {
-    const special = s.session_type === "special";
-
     return (
-      <li key={s.uuid} className={special ? specialCard : normalCard}>
+      <li key={s.uuid} className={s.session_type === "special" ? specialCard : normalCard}>
         <div>
           <p className="font-semibold text-white">{s.skill}</p>
           <p className="text-sm text-gray-400">{fmt(s.exam_time)}</p>
@@ -127,7 +125,7 @@ export default function CoachExamPage() {
       ) : (
         <ul className="mb-8 flex flex-col gap-3">
           {mine.map((b) => (
-            <li key={b.uuid} className={normalCard}>
+            <li key={b.uuid} className={b.session_type === "special" ? specialCard : normalCard}>
               <div>
                 <p className="font-semibold text-white">{b.skill}</p>
                 <p className="text-sm text-gray-400">{fmt(b.exam_time)}</p>

@@ -7,7 +7,7 @@ import InterestModal from "@/app/components/interest/page";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { roleTheme } from "@/app/lib/theme";
-import { formatDate, formatDayString } from "@/app/lib/utils";
+import { formatDate, formatDateTime, formatDayString } from "@/app/lib/utils";
 import { api, CoachSpecial, isSuccess } from "@/app/lib/api";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -20,6 +20,7 @@ export default function CoachSpecialSkillPage() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [tick, setTick] = useState(0);
+  const [now, setNow] = useState(0);
 
   useEffect(() => {
     if (!ready) return;
@@ -45,6 +46,17 @@ export default function CoachSpecialSkillPage() {
     };
   }, [ready, user, router, tick]);
 
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const first = setTimeout(update, 0);
+    const timer = setInterval(update, 60_000);
+
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, []);
+
   async function saveInterest(data: { date: string; time: string }) {
     if (!user || !target) return;
 
@@ -61,6 +73,13 @@ export default function CoachSpecialSkillPage() {
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
+  async function book(sessionUuid: string) {
+    if (!user) return;
+    const res = await api.exam_book(user.username, sessionUuid);
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    if (isSuccess(res)) setTick((t) => t + 1);
+  }
+
   if (!ready || !user || user.role !== "coach") {
     return <p className="mt-24 text-center text-gray-400">Loading...</p>;
   }
@@ -71,7 +90,7 @@ export default function CoachSpecialSkillPage() {
         <div>
           <h1 className="text-2xl font-semibold text-white">Special skill</h1>
           <p className="mt-1 text-sm text-gray-400">
-            Learners asked for these skills. Choose a date and time if you can take the exam.
+            Learners asked for these skills. Join an exam that is already scheduled, or choose a date and time.
           </p>
         </div>
         <button
@@ -90,44 +109,87 @@ export default function CoachSpecialSkillPage() {
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {items.map((r) => (
-            <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
-                  <p className="text-sm text-gray-400">Category: {r.category}</p>
-                </div>
-                <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">
-                  Finding a coach
-                </span>
-              </div>
+          {items.map((r) => {
+            const exams = r.exams.filter((x) => new Date(x.exam_time).getTime() > now);
 
-              {r.description && <p className="mt-3 text-sm text-gray-300">{r.description}</p>}
-
-              <p className="mt-3 text-xs text-gray-500">
-                requested {formatDate(r.create_date)} · {r.interest_count} coach
-                {r.interest_count === 1 ? "" : "es"} interested
-              </p>
-
-              <div className="mt-4 flex justify-end">
-                {r.interested ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/60 px-4 py-1.5 text-sm text-emerald-300">
-                    <CalendarCheck size={14} />
-                    Interested · {formatDayString(r.interest_date)} {r.interest_time}
+            return (
+              <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
+                    <p className="text-sm text-gray-400">Category: {r.category}</p>
+                  </div>
+                  <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">
+                    Finding a coach
                   </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setTarget(r)}
-                    className={`inline-flex items-center gap-1.5 rounded px-4 py-1.5 text-sm font-medium text-white transition hover:brightness-110 ${roleTheme.coach.solid}`}
-                  >
-                    <CalendarCheck size={14} />
-                    Interested to exam
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
+                </div>
+
+                {r.description && <p className="mt-3 text-sm text-gray-300">{r.description}</p>}
+
+                <p className="mt-3 text-xs text-gray-500">
+                  requested {formatDate(r.create_date)} · {r.interest_count} coach
+                  {r.interest_count === 1 ? "" : "es"} interested
+                </p>
+
+                <div className="mt-4 border-t border-gray-800 pt-4">
+                  <p className="text-xs text-gray-500">Scheduled exams for this skill</p>
+
+                  {exams.length === 0 ? (
+                    <p className="mt-2 text-sm text-gray-600">No exam is scheduled for this skill yet</p>
+                  ) : (
+                    <ul className="mt-2 flex flex-col gap-2">
+                      {exams.map((x) => (
+                        <li
+                          key={x.uuid}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-800/50 p-3"
+                        >
+                          <div>
+                            <p className="text-sm text-gray-100">{formatDateTime(x.exam_time)}</p>
+                            <p className="text-xs text-gray-500">
+                              Total score {x.total_score} · pass {x.pass_percent}% ({x.pass_score})
+                            </p>
+                          </div>
+
+                          {x.passed ? (
+                            <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">
+                              Passed
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={x.booked}
+                              onClick={() => book(x.uuid)}
+                              className="rounded bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
+                            >
+                              {x.booked ? "Booked" : "Join exam"}
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="mt-4 flex justify-end">
+                  {r.interested ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/60 px-4 py-1.5 text-sm text-emerald-300">
+                      <CalendarCheck size={14} />
+                      Interested · {formatDayString(r.interest_date)} {r.interest_time}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setTarget(r)}
+                      className={`inline-flex items-center gap-1.5 rounded px-4 py-1.5 text-sm font-medium text-white transition hover:brightness-110 ${roleTheme.coach.solid}`}
+                    >
+                      <CalendarCheck size={14} />
+                      Interested to exam
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 

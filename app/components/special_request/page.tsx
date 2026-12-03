@@ -99,7 +99,6 @@ export default function SpecialRequestModal({
                   {c}
                 </option>
               ))}
-              <option value={OTHER_CATEGORY}>{OTHER_CATEGORY}</option>
             </select>
           </label>
 
