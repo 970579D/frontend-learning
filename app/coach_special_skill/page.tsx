@@ -7,6 +7,7 @@ import InterestModal from "@/app/components/interest/page";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { roleTheme } from "@/app/lib/theme";
+import { usePageLang } from "@/app/lib/language";
 import { formatDate, formatDateTime, formatDayString } from "@/app/lib/utils";
 import { api, CoachSpecial, isSuccess } from "@/app/lib/api";
 
@@ -15,6 +16,7 @@ type Notice = { type: "success" | "error"; message: string } | null;
 export default function CoachSpecialSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("coach");
   const [items, setItems] = useState<CoachSpecial[]>([]);
   const [target, setTarget] = useState<CoachSpecial | null>(null);
   const [saving, setSaving] = useState(false);
@@ -81,17 +83,15 @@ export default function CoachSpecialSkillPage() {
   }
 
   if (!ready || !user || user.role !== "coach") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
     <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Special skill</h1>
-          <p className="mt-1 text-sm text-gray-400">
-            Learners asked for these skills. Join an exam that is already scheduled, or choose a date and time.
-          </p>
+          <h1 className="text-2xl font-semibold text-white">{lang.special.title}</h1>
+          <p className="mt-1 text-sm text-gray-400">{lang.special.subtitle}</p>
         </div>
         <button
           type="button"
@@ -99,13 +99,13 @@ export default function CoachSpecialSkillPage() {
           className="flex items-center gap-1 rounded border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-800"
         >
           <RefreshCw size={14} />
-          Refresh
+          {lang.refresh}
         </button>
       </div>
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          No special skill is looking for a coach right now
+          {lang.special.empty}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
@@ -117,25 +117,24 @@ export default function CoachSpecialSkillPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
-                    <p className="text-sm text-gray-400">Category: {r.category}</p>
+                    <p className="text-sm text-gray-400">{lang.category}: {r.category}</p>
                   </div>
                   <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">
-                    Finding a coach
+                    {lang.special.finding}
                   </span>
                 </div>
 
                 {r.description && <p className="mt-3 text-sm text-gray-300">{r.description}</p>}
 
                 <p className="mt-3 text-xs text-gray-500">
-                  requested {formatDate(r.create_date)} · {r.interest_count} coach
-                  {r.interest_count === 1 ? "" : "es"} interested
+                  {lang.special.requested(formatDate(r.create_date), r.interest_count)}
                 </p>
 
                 <div className="mt-4 border-t border-gray-800 pt-4">
-                  <p className="text-xs text-gray-500">Scheduled exams for this skill</p>
+                  <p className="text-xs text-gray-500">{lang.special.scheduled}</p>
 
                   {exams.length === 0 ? (
-                    <p className="mt-2 text-sm text-gray-600">No exam is scheduled for this skill yet</p>
+                    <p className="mt-2 text-sm text-gray-600">{lang.special.noScheduled}</p>
                   ) : (
                     <ul className="mt-2 flex flex-col gap-2">
                       {exams.map((x) => (
@@ -146,13 +145,13 @@ export default function CoachSpecialSkillPage() {
                           <div>
                             <p className="text-sm text-gray-100">{formatDateTime(x.exam_time)}</p>
                             <p className="text-xs text-gray-500">
-                              Total score {x.total_score} · pass {x.pass_percent}% ({x.pass_score})
+                              {lang.scoreInfo(x.total_score, x.pass_percent, x.pass_score)}
                             </p>
                           </div>
 
                           {x.passed ? (
                             <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">
-                              Passed
+                              {lang.passed}
                             </span>
                           ) : (
                             <button
@@ -161,7 +160,7 @@ export default function CoachSpecialSkillPage() {
                               onClick={() => book(x.uuid)}
                               className="rounded bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
                             >
-                              {x.booked ? "Booked" : "Join exam"}
+                              {x.booked ? lang.booked : lang.special.joinExam}
                             </button>
                           )}
                         </li>
@@ -174,7 +173,7 @@ export default function CoachSpecialSkillPage() {
                   {r.interested ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/60 px-4 py-1.5 text-sm text-emerald-300">
                       <CalendarCheck size={14} />
-                      Interested · {formatDayString(r.interest_date)} {r.interest_time}
+                      {lang.special.interested(formatDayString(r.interest_date), r.interest_time ?? "")}
                     </span>
                   ) : (
                     <button
@@ -183,7 +182,7 @@ export default function CoachSpecialSkillPage() {
                       className={`inline-flex items-center gap-1.5 rounded px-4 py-1.5 text-sm font-medium text-white transition hover:brightness-110 ${roleTheme.coach.solid}`}
                     >
                       <CalendarCheck size={14} />
-                      Interested to exam
+                      {lang.special.interestButton}
                     </button>
                   )}
                 </div>

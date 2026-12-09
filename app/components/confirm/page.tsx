@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect } from "react";
 import { GraduationCap } from "lucide-react";
+import { usePageLang } from "@/app/lib/language";
 
 type ConfirmProps = {
   open: boolean;
@@ -18,12 +19,14 @@ export default function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = "Confirm",
+  confirmLabel,
   loading = false,
   children,
   onConfirm,
   onCancel,
 }: ConfirmProps) {
+  const lang = usePageLang("confirm");
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +63,7 @@ export default function ConfirmModal({
             onClick={onCancel}
             className="w-full rounded border border-gray-700 p-2 font-medium text-gray-300 hover:bg-gray-800 disabled:opacity-50"
           >
-            Cancel
+            {lang.cancel}
           </button>
           <button
             type="button"
@@ -68,7 +71,7 @@ export default function ConfirmModal({
             onClick={onConfirm}
             className="w-full rounded bg-blue-600 p-2 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {loading ? "Sending..." : confirmLabel}
+            {loading ? lang.sending : confirmLabel ?? lang.confirm}
           </button>
         </div>
       </div>

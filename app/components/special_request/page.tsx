@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Lightbulb } from "lucide-react";
+import { usePageLang } from "@/app/lib/language";
 
 export const OTHER_CATEGORY = "Other";
 
@@ -31,6 +32,7 @@ export default function SpecialRequestModal({
   onSubmit,
   onCancel,
 }: SpecialRequestModalProps) {
+  const lang = usePageLang("learner").specialRequest;
   const [form, setForm] = useState<SpecialRequestForm>(EMPTY);
 
   useEffect(() => {
@@ -66,19 +68,19 @@ export default function SpecialRequestModal({
         className="w-full max-w-sm rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-xl shadow-black/50"
       >
         <Lightbulb className="mx-auto text-blue-400" size={44} strokeWidth={1.5} />
-        <h2 className="mt-3 text-center text-xl font-semibold text-white">Request a special skill</h2>
+        <h2 className="mt-3 text-center text-xl font-semibold text-white">{lang.title}</h2>
         <p className="mt-1 text-center text-sm text-gray-400">
-          The admin will review your request.
+          {lang.subtitle}
         </p>
 
         <div className="mt-5 flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-sm text-gray-400">
-            Skill to learn
+            {lang.skill}
             <input
               className={fieldClass}
               value={form.skill_name}
               maxLength={100}
-              placeholder="e.g. Photography"
+              placeholder={lang.skillPlaceholder}
               onChange={(e) => setForm({ ...form, skill_name: e.target.value })}
               autoFocus
               required
@@ -86,14 +88,14 @@ export default function SpecialRequestModal({
           </label>
 
           <label className="flex flex-col gap-1 text-sm text-gray-400">
-            Category
+            {lang.category}
             <select
               className={fieldClass}
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
               required
             >
-              <option value="">Choose a category</option>
+              <option value="">{lang.chooseCategory}</option>
               {categories.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -103,13 +105,13 @@ export default function SpecialRequestModal({
           </label>
 
           <label className="flex flex-col gap-1 text-sm text-gray-400">
-            Description
+            {lang.description}
             <textarea
               className={`${fieldClass} resize-none`}
               rows={3}
               value={form.description}
               maxLength={500}
-              placeholder="What do you want to learn? (optional)"
+              placeholder={lang.descriptionPlaceholder}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
           </label>
@@ -122,14 +124,14 @@ export default function SpecialRequestModal({
             onClick={onCancel}
             className="w-full rounded border border-gray-700 p-2 font-medium text-gray-300 hover:bg-gray-800 disabled:opacity-50"
           >
-            Cancel
+            {lang.cancel}
           </button>
           <button
             type="submit"
             disabled={loading}
             className="w-full rounded bg-blue-600 p-2 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {loading ? "Sending..." : "Send request"}
+            {loading ? lang.sending : lang.send}
           </button>
         </div>
       </form>

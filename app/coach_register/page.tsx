@@ -7,10 +7,12 @@ import Modal from "@/app/components/modal/page";
 import { api, ApiResponse, isSuccess, RegisterRequest } from "@/app/lib/api";
 import { clearCoachDetail, useCoachDetail } from "@/app/lib/coach_detail";
 import { useGuestOnly } from "@/app/lib/guest";
+import { usePageLang } from "@/app/lib/language";
 
 export default function CoachRegisterPage() {
   const router = useRouter();
   const blocked = useGuestOnly();
+  const lang = usePageLang("register");
   const { value: detail, ready } = useCoachDetail();
   const finished = useRef(false);
   const [result, setResult] = useState<ApiResponse | null>(null);
@@ -43,13 +45,13 @@ export default function CoachRegisterPage() {
   }
 
   if (blocked || !ready || !detail) {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
     <>
       <Register
-        title="Coach Register"
+        title={lang.coachTitle}
         loginHref="/coach_login"
         onSubmit={handleRegister}
         loading={loading}

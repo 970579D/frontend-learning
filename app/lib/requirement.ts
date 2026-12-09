@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import { usePageLang } from "@/app/lib/language";
 
 export type RequirementKey =
   | "level"
@@ -162,6 +163,24 @@ export function useRequirement() {
   }, [raw]);
 
   return { requirement, ready };
+}
+
+export function useRequirementText() {
+  const lang = usePageLang("requirement");
+
+  return useMemo(() => {
+    const label = (key: RequirementKey, value: string): string =>
+      key === "province" ? lang.provinces[value] ?? value : lang.options[value] ?? value;
+
+    const questions: Question[] = QUESTIONS.map((q) => {
+      const key = q.key as RequirementKey;
+      const options = q.options?.map((o) => ({ ...o, label: label(key, o.value) }));
+      if (key === "province" && options) options.sort((a, b) => a.label.localeCompare(b.label, "th"));
+      return { ...q, title: lang.questions[key], options };
+    });
+
+    return { lang, questions, labelOf: label };
+  }, [lang]);
 }
 
 export function labelOf(key: RequirementKey, value: string): string {

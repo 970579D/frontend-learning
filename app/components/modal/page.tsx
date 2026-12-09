@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { usePageLang } from "@/app/lib/language";
 
 type ModalProps = {
   open: boolean;
@@ -11,7 +12,8 @@ type ModalProps = {
 };
 
 export default function Modal({ open, type, message, onClose }: ModalProps) {
-  // close with the Escape key
+  const lang = usePageLang("modal");
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -32,7 +34,7 @@ export default function Modal({ open, type, message, onClose }: ModalProps) {
         role="dialog"
         aria-modal="true"
         className="w-full max-w-sm rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center shadow-xl shadow-black/50"
-        onClick={(e) => e.stopPropagation()}   // clicking inside must not close it
+        onClick={(e) => e.stopPropagation()}
       >
         {isSuccess ? (
           <CheckCircle2 className="mx-auto text-emerald-400" size={56} strokeWidth={1.5} />
@@ -41,7 +43,7 @@ export default function Modal({ open, type, message, onClose }: ModalProps) {
         )}
 
         <h2 className="mt-4 text-xl font-semibold text-white">
-          {isSuccess ? "Success" : "Error"}
+          {isSuccess ? lang.success : lang.error}
         </h2>
         <p className="mt-2 text-sm text-gray-300">{message}</p>
 
@@ -52,7 +54,7 @@ export default function Modal({ open, type, message, onClose }: ModalProps) {
             isSuccess ? "bg-emerald-600 hover:bg-emerald-500" : "bg-red-600 hover:bg-red-500"
           }`}
         >
-          {isSuccess ? "Continue" : "Close"}
+          {isSuccess ? lang.continue : lang.close}
         </button>
       </div>
     </div>

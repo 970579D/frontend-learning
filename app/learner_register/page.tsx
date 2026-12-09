@@ -6,11 +6,13 @@ import Register from "@/app/components/register/page";
 import Modal from "@/app/components/modal/page";
 import { api, ApiResponse, isSuccess, RegisterRequest } from "@/app/lib/api";
 import { useGuestOnly } from "@/app/lib/guest";
+import { usePageLang } from "@/app/lib/language";
 import { clearRequirement, useRequirement } from "@/app/lib/requirement";
 
 export default function LearnerRegisterPage() {
   const router = useRouter();
   const blocked = useGuestOnly();
+  const lang = usePageLang("register");
   const { requirement, ready } = useRequirement();
   const finished = useRef(false);
   const [result, setResult] = useState<ApiResponse | null>(null);
@@ -40,13 +42,13 @@ export default function LearnerRegisterPage() {
   }
 
   if (blocked || !ready || !requirement) {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
     <>
       <Register
-        title="Learner Register"
+        title={lang.learnerTitle}
         loginHref="/learner_login"
         onSubmit={handleRegister}
         loading={loading}

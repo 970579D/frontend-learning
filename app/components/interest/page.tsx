@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { CalendarClock } from "lucide-react";
+import { usePageLang } from "@/app/lib/language";
 import { TIME_SLOTS, todayString } from "@/app/lib/utils";
 
 type InterestModalProps = {
@@ -15,6 +16,7 @@ const fieldClass =
   "w-full rounded border border-gray-700 bg-gray-800 p-2 text-sm text-gray-100 outline-none focus:border-blue-500";
 
 export default function InterestModal({ skill, loading = false, onSubmit, onCancel }: InterestModalProps) {
+  const lang = usePageLang("coach").interest;
   const [min] = useState(todayString);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -45,14 +47,14 @@ export default function InterestModal({ skill, loading = false, onSubmit, onCanc
         className="w-full max-w-sm rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-xl shadow-black/50"
       >
         <CalendarClock className="mx-auto text-blue-400" size={44} strokeWidth={1.5} />
-        <h2 className="mt-3 text-center text-xl font-semibold text-white">Interested to exam?</h2>
+        <h2 className="mt-3 text-center text-xl font-semibold text-white">{lang.title}</h2>
         <p className="mt-1 text-center text-sm text-gray-400">
-          Choose the date and time you can take the exam for {skill}.
+          {lang.description(skill)}
         </p>
 
         <div className="mt-5 flex gap-3">
           <label className="flex flex-1 flex-col gap-1 text-sm text-gray-400">
-            Date
+            {lang.date}
             <input
               type="date"
               min={min}
@@ -64,14 +66,14 @@ export default function InterestModal({ skill, loading = false, onSubmit, onCanc
           </label>
 
           <label className="flex w-28 flex-col gap-1 text-sm text-gray-400">
-            Time
+            {lang.time}
             <select
               className={fieldClass}
               value={time}
               onChange={(e) => setTime(e.target.value)}
               required
             >
-              <option value="">Select</option>
+              <option value="">{lang.select}</option>
               {TIME_SLOTS.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -88,14 +90,14 @@ export default function InterestModal({ skill, loading = false, onSubmit, onCanc
             onClick={onCancel}
             className="w-full rounded border border-gray-700 p-2 font-medium text-gray-300 hover:bg-gray-800 disabled:opacity-50"
           >
-            Cancel
+            {lang.cancel}
           </button>
           <button
             type="submit"
             disabled={loading}
             className="w-full rounded bg-blue-600 p-2 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {loading ? "Saving..." : "Save"}
+            {loading ? lang.saving : lang.save}
           </button>
         </div>
       </form>

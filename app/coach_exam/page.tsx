@@ -6,6 +6,7 @@ import { RefreshCw } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ExamBooking, ExamSession, isSuccess } from "@/app/lib/api";
+import { usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -23,6 +24,7 @@ const specialCard =
 export default function CoachExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("coach");
   const [open, setOpen] = useState<ExamSession[]>([]);
   const [mine, setMine] = useState<ExamBooking[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
@@ -69,7 +71,7 @@ export default function CoachExamPage() {
   }
 
   if (!ready || !user || user.role !== "coach") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const normalSessions = open.filter((s) => s.session_type !== "special");
@@ -81,13 +83,11 @@ export default function CoachExamPage() {
         <div>
           <p className="font-semibold text-white">{s.skill}</p>
           <p className="text-sm text-gray-400">{formatDateTime(s.exam_time)}</p>
-          <p className="text-xs text-gray-500">
-            Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
-          </p>
+          <p className="text-xs text-gray-500">{lang.scoreInfo(s.total_score, s.pass_percent, s.pass_score)}</p>
         </div>
 
         {s.passed ? (
-          <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">Passed</span>
+          <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">{lang.passed}</span>
         ) : (
           <button
             type="button"
@@ -95,35 +95,31 @@ export default function CoachExamPage() {
             onClick={() => book(s.uuid)}
             className="rounded bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
           >
-            {s.booked ? "Booked" : "Book"}
+            {s.booked ? lang.booked : lang.exam.book}
           </button>
         )}
       </li>
     );
   }
 
-  function fmt(exam_time: string): import("react").ReactNode {
-    throw new Error("Function not implemented.");
-  }
-
   return (
     <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-white">Exams</h1>
+        <h1 className="text-2xl font-semibold text-white">{lang.exam.title}</h1>
         <button
           type="button"
           onClick={() => setTick((t) => t + 1)}
           className="flex items-center gap-1 rounded border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-800"
         >
           <RefreshCw size={14} />
-          Refresh
+          {lang.refresh}
         </button>
       </div>
 
-      <h2 className="mb-3 text-sm text-gray-400">My bookings</h2>
+      <h2 className="mb-3 text-sm text-gray-400">{lang.exam.myBookings}</h2>
       {mine.length === 0 ? (
         <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-500">
-          You have not booked an exam yet
+          {lang.exam.noBookings}
         </p>
       ) : (
         <ul className="mb-8 flex flex-col gap-3">
@@ -136,25 +132,25 @@ export default function CoachExamPage() {
 
               {b.assessed ? (
                 <span className="rounded-full bg-blue-900/60 px-3 py-1 text-xs text-blue-300">
-                  Finished
+                  {lang.exam.finished}
                 </span>
               ) : b.verified ? (
                 <span className="rounded-full bg-emerald-900/60 px-3 py-1 text-xs text-emerald-300">
-                  Attended, waiting for result
+                  {lang.exam.waitingResult}
                 </span>
               ) : b.checked_in ? (
                 <span className="rounded-full bg-amber-900/50 px-3 py-1 text-xs text-amber-300">
-                  Waiting for admin
+                  {lang.exam.waitingAdmin}
                 </span>
               ) : b.session_status === "finished" ? (
-                <span className="rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-400">Session ended</span>
+                <span className="rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-400">{lang.exam.sessionEnded}</span>
               ) : (
                 <button
                   type="button"
                   onClick={() => checkIn(b.uuid)}
                   className="rounded bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-500"
                 >
-                  Check in
+                  {lang.exam.checkIn}
                 </button>
               )}
             </li>
@@ -162,19 +158,19 @@ export default function CoachExamPage() {
         </ul>
       )}
 
-      <h2 className="mb-3 text-sm text-gray-400">Open exam sessions</h2>
+      <h2 className="mb-3 text-sm text-gray-400">{lang.exam.openSessions}</h2>
       {normalSessions.length === 0 ? (
         <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-500">
-          No open sessions
+          {lang.exam.noOpen}
         </p>
       ) : (
         <ul className="mb-8 flex flex-col gap-3">{normalSessions.map(renderOpen)}</ul>
       )}
 
-      <h2 className="mb-3 text-sm text-red-300">Special exam sessions</h2>
+      <h2 className="mb-3 text-sm text-red-300">{lang.exam.specialSessions}</h2>
       {specialSessions.length === 0 ? (
         <p className="rounded-2xl border border-red-900/60 bg-red-950/30 p-6 text-center text-gray-500">
-          No special sessions
+          {lang.exam.noSpecial}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">{specialSessions.map(renderOpen)}</ul>

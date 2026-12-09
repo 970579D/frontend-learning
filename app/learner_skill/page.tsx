@@ -12,7 +12,8 @@ import { roleTheme } from "@/app/lib/theme";
 import {
   api, CategoryData, isSuccess, LearnerRequest, SkillData, SpecialRequest,
 } from "@/app/lib/api";
-import { formatDateTime } from "../lib/utils";
+import { usePageLang } from "@/app/lib/language";
+import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
@@ -23,16 +24,10 @@ const specialCls = {
   rejected: "bg-red-900/50 text-red-300",
 } as const;
 
-const specialLabel = {
-  waiting: "Waiting for admin",
-  finding_coach: "Finding a coach",
-  approved: "Approved",
-  rejected: "Rejected",
-} as const;
-
 export default function LearnerSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("learner");
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
   const [requests, setRequests] = useState<LearnerRequest[]>([]);
@@ -104,7 +99,7 @@ export default function LearnerSkillPage() {
   }
 
   if (!ready || !user || user.role !== "learner") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const requested = new Set(requests.map((r) => r.skill));
@@ -115,16 +110,16 @@ export default function LearnerSkillPage() {
 
   return (
     <div className="mx-auto mt-10 w-full max-w-5xl px-4 pb-16">
-      <h1 className="text-2xl font-semibold text-white">Learn a skill</h1>
+      <h1 className="text-2xl font-semibold text-white">{lang.skill.title}</h1>
       <p className="mb-6 mt-1 text-sm text-gray-400">
-        Choose a skill you want to learn. Coaches who passed it are listed on your Match page.
+        {lang.skill.subtitle}
       </p>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           {groups.length === 0 ? (
             <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-              No skills yet
+              {lang.skill.empty}
             </p>
           ) : (
             groups.map(({ category, items }) => (
@@ -139,7 +134,7 @@ export default function LearnerSkillPage() {
                         type="button"
                         disabled={done}
                         onClick={() => setTarget(s.skill_name)}
-                        title={done ? "Already requested" : "Request a coach for this skill"}
+                        title={done ? lang.skill.alreadyRequested : lang.skill.requestCoach}
                         className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm transition ${
                           done
                             ? "bg-emerald-900/40 text-emerald-300"
@@ -159,7 +154,7 @@ export default function LearnerSkillPage() {
           <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-gray-400">
-                Can&apos;t find the skill you want to learn? You can request a special skill.
+                {lang.skill.cantFind}
               </p>
               <button
                 type="button"
@@ -168,13 +163,13 @@ export default function LearnerSkillPage() {
                 className={`inline-flex items-center gap-1.5 rounded px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 ${roleTheme.learner.solid}`}
               >
                 <Lightbulb size={16} />
-                Request a special skill
+                {lang.skill.requestSpecial}
               </button>
             </div>
 
             {loaded && categories.length === 0 && (
               <p className="mt-3 text-xs text-gray-500">
-                Special skill requests are not available yet. The admin has not added any category.
+                {lang.skill.specialUnavailable}
               </p>
             )}
           </div>
@@ -183,17 +178,17 @@ export default function LearnerSkillPage() {
         <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
           <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-white">My requests</h2>
+              <h2 className="text-lg font-semibold text-white">{lang.skill.myRequests}</h2>
               {requests.length > 0 && (
                 <Link href="/learner_match" className="text-sm text-blue-400 hover:underline">
-                  View matching coaches →
+                  {lang.skill.viewMatching}
                 </Link>
               )}
             </div>
 
             {requests.length === 0 ? (
               <p className="py-8 text-center text-sm text-gray-500">
-                You have not requested a skill yet
+                {lang.skill.noRequests}
               </p>
             ) : (
               <ul className="mt-2 divide-y divide-gray-800">
@@ -203,7 +198,7 @@ export default function LearnerSkillPage() {
                       <p className="font-medium text-gray-100">{r.skill}</p>
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/50 px-3 py-1 text-xs text-amber-300">
                         <Clock size={12} />
-                        Requested
+                        {lang.skill.requested}
                       </span>
                     </div>
                     <p className="text-xs text-gray-500">{formatDateTime(r.create_date)}</p>
@@ -216,14 +211,14 @@ export default function LearnerSkillPage() {
 
           {special.length > 0 && (
             <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
-              <h2 className="text-lg font-semibold text-white">My special requests</h2>
+              <h2 className="text-lg font-semibold text-white">{lang.skill.mySpecial}</h2>
               <ul className="mt-2 divide-y divide-gray-800">
                 {special.map((s) => (
                   <li key={s.uuid} className="py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium text-gray-100">{s.skill_name}</p>
                       <span className={`rounded-full px-3 py-1 text-xs ${specialCls[s.status]}`}>
-                        {specialLabel[s.status]}
+                        {lang.skill.specialStatus[s.status]}
                       </span>
                     </div>
                     <p className="text-xs text-gray-500">
@@ -240,9 +235,9 @@ export default function LearnerSkillPage() {
 
       <ConfirmModal
         open={!!target}
-        title={`Learn ${target ?? ""}?`}
-        message="Do you want to learn this skill? Matching coaches will be listed on your Match page."
-        confirmLabel="Yes, request a coach"
+        title={lang.skill.confirmTitle(target ?? "")}
+        message={lang.skill.confirmMessage}
+        confirmLabel={lang.skill.confirmLabel}
         loading={sending}
         onConfirm={confirm}
         onCancel={closeConfirm}
@@ -251,7 +246,7 @@ export default function LearnerSkillPage() {
           value={description}
           maxLength={500}
           rows={3}
-          placeholder="Tell the coach what you want to learn (optional)"
+          placeholder={lang.skill.descriptionPlaceholder}
           onChange={(e) => setDescription(e.target.value)}
           className="w-full resize-none rounded border border-gray-700 bg-gray-800 p-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500"
         />

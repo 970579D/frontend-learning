@@ -2,6 +2,7 @@
 
 import { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { usePageLang } from "@/app/lib/language";
 
 export type SelectOption = { value: string; label: string };
 
@@ -33,10 +34,11 @@ export default function CustomSelect({
   options,
   value,
   onChange,
-  placeholder = "Select an option",
-  searchPlaceholder = "Type to search...",
+  placeholder,
+  searchPlaceholder,
   ariaLabel,
 }: CustomSelectProps) {
+  const lang = usePageLang("select");
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -118,7 +120,7 @@ export default function CustomSelect({
         className="flex w-full items-center justify-between rounded-lg border border-gray-700 bg-gray-800 p-3.5 text-left text-sm outline-none transition hover:border-gray-500 focus:border-blue-500"
       >
         <span className={selected ? "text-gray-100" : "text-gray-500"}>
-          {selected ? selected.label : placeholder}
+          {selected ? selected.label : placeholder ?? lang.placeholder}
         </span>
         <ChevronDown
           size={16}
@@ -133,7 +135,7 @@ export default function CustomSelect({
             autoFocus
             autoComplete="off"
             value={query}
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? lang.search}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(0);
@@ -164,7 +166,7 @@ export default function CustomSelect({
             ))}
 
             {filtered.length === 0 && (
-              <p className="p-3 text-[13px] text-gray-500">No results found</p>
+              <p className="p-3 text-[13px] text-gray-500">{lang.noResults}</p>
             )}
           </div>
         </div>

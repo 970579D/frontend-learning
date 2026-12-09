@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import type { ExamSession, SpecialStatus } from "@/app/lib/api";
+import type { CoachDetailKey } from "@/app/lib/coach_detail";
 import type { SkillKey } from "@/app/lib/introduce";
+import type { RequirementKey } from "@/app/lib/requirement";
 
 export type Lang = "en" | "th";
 
@@ -603,6 +605,769 @@ const adminTh: AdminText = {
   },
 };
 
+type RegisterText = {
+  coachTitle: string;
+  learnerTitle: string;
+  firstname: string;
+  lastname: string;
+  phone: string;
+  nameHint: string;
+  phoneHint: string;
+  username: string;
+  usernameHint: string;
+  password: string;
+  register: string;
+  creating: string;
+  haveAccount: string;
+  backToLogin: string;
+  loading: string;
+};
+
+const registerEn: RegisterText = {
+  coachTitle: "Coach Register",
+  learnerTitle: "Learner Register",
+  firstname: "First name",
+  lastname: "Last name",
+  phone: "Phone number",
+  nameHint: "English or Thai letters only, no numbers or symbols",
+  phoneHint: "10 digits only",
+  username: "Username",
+  usernameHint: "English letters, numbers and _ . - only",
+  password: "Password",
+  register: "Register",
+  creating: "Creating...",
+  haveAccount: "Already have an account?",
+  backToLogin: "Back to login",
+  loading: "Loading...",
+};
+
+const registerTh: RegisterText = {
+  coachTitle: "สมัครเป็นโค้ช",
+  learnerTitle: "สมัครเป็นผู้เรียน",
+  firstname: "ชื่อ",
+  lastname: "นามสกุล",
+  phone: "เบอร์โทร",
+  nameHint: "ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษหรือภาษาไทย ห้ามมีตัวเลขหรือสัญลักษณ์",
+  phoneHint: "ตัวเลข 10 หลักเท่านั้น",
+  username: "ชื่อผู้ใช้",
+  usernameHint: "ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และ _ . - เท่านั้น",
+  password: "รหัสผ่าน",
+  register: "สมัครสมาชิก",
+  creating: "กำลังสร้างบัญชี...",
+  haveAccount: "มีบัญชีอยู่แล้ว?",
+  backToLogin: "กลับไปเข้าสู่ระบบ",
+  loading: "กำลังโหลด...",
+};
+
+type WizardText = {
+  progress: (step: number, total: number) => string;
+  selectOption: string;
+  next: string;
+  finish: string;
+  previous: string;
+};
+
+const wizardEn: WizardText = {
+  progress: (step, total) => `Question ${step} of ${total}`,
+  selectOption: "Select an option",
+  next: "Next Question →",
+  finish: "Finish",
+  previous: "Previous question",
+};
+
+const wizardTh: WizardText = {
+  progress: (step, total) => `คำถามที่ ${step} จาก ${total}`,
+  selectOption: "เลือกคำตอบ",
+  next: "คำถามถัดไป →",
+  finish: "เสร็จสิ้น",
+  previous: "คำถามก่อนหน้า",
+};
+
+type PhoneText = {
+  view: string;
+  loading: string;
+  none: string;
+};
+
+const phoneEn: PhoneText = {
+  view: "View phone",
+  loading: "Loading...",
+  none: "No phone number",
+};
+
+const phoneTh: PhoneText = {
+  view: "ดูเบอร์โทร",
+  loading: "กำลังโหลด...",
+  none: "ไม่มีเบอร์โทร",
+};
+
+type QuestionText = { title: string; placeholder?: string; unit?: string };
+
+type CoachText = {
+  loading: string;
+  refresh: string;
+  passed: string;
+  booked: string;
+  category: string;
+  scoreInfo: (total: number, percent: number, pass: number) => string;
+  detailTitle: string;
+  questions: Record<CoachDetailKey, QuestionText>;
+  options: Record<string, string>;
+  exam: {
+    title: string;
+    myBookings: string;
+    noBookings: string;
+    finished: string;
+    waitingResult: string;
+    waitingAdmin: string;
+    sessionEnded: string;
+    checkIn: string;
+    book: string;
+    openSessions: string;
+    noOpen: string;
+    specialSessions: string;
+    noSpecial: string;
+  };
+  verification: {
+    title: string;
+    empty: string;
+    status: { pass: string; fail: string; pending: string };
+    attempts: (count: number) => string;
+    best: (score: number, total: number) => string;
+    history: string;
+    noAttempts: string;
+    pass: string;
+    fail: string;
+  };
+  match: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    requested: (date: string) => string;
+    noRequirement: string;
+    fields: Record<RequirementKey, string>;
+  };
+  special: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    finding: string;
+    requested: (date: string, count: number) => string;
+    scheduled: string;
+    noScheduled: string;
+    joinExam: string;
+    interested: (date: string, time: string) => string;
+    interestButton: string;
+  };
+  interest: {
+    title: string;
+    description: (skill: string) => string;
+    date: string;
+    time: string;
+    select: string;
+    cancel: string;
+    save: string;
+    saving: string;
+  };
+};
+
+const coachEn: CoachText = {
+  loading: "Loading...",
+  refresh: "Refresh",
+  passed: "Passed",
+  booked: "Booked",
+  category: "Category",
+  scoreInfo: (total, percent, pass) => `Total score ${total} · pass ${percent}% (${pass})`,
+  detailTitle: "Tell learners about you",
+  questions: {
+    about_coach: {
+      title: "Tell learners about yourself",
+      placeholder: "Your experience, teaching style and what learners can expect",
+    },
+    cost: {
+      title: "What cost do you expect for coaching?",
+      placeholder: "e.g. 500",
+      unit: "THB per hour",
+    },
+    course_description: {
+      title: "Describe the course you will teach",
+      placeholder: "What you will teach, the lesson plan, how long it takes and what learners need to prepare",
+    },
+    place_to_coach: { title: "Where do you want to coach?" },
+    coaching_mode: { title: "How do you want to coach?" },
+  },
+  options: {
+    wherever: "Wherever",
+    public: "Public",
+    learner_home: "Learner home",
+    class: "Class",
+    online: "Online",
+    personal: "Personal",
+  },
+  exam: {
+    title: "Exams",
+    myBookings: "My bookings",
+    noBookings: "You have not booked an exam yet",
+    finished: "Finished",
+    waitingResult: "Attended, waiting for result",
+    waitingAdmin: "Waiting for admin",
+    sessionEnded: "Session ended",
+    checkIn: "Check in",
+    book: "Book",
+    openSessions: "Open exam sessions",
+    noOpen: "No open sessions",
+    specialSessions: "Special exam sessions",
+    noSpecial: "No special sessions",
+  },
+  verification: {
+    title: "Skill verification",
+    empty: "No assessments yet",
+    status: { pass: "Passed", fail: "Not passed", pending: "Pending" },
+    attempts: (count) => `${count} attempt${count === 1 ? "" : "s"}`,
+    best: (score, total) => `best ${score}/${total}`,
+    history: "Attempt history",
+    noAttempts: "No attempts yet",
+    pass: "Pass",
+    fail: "Fail",
+  },
+  match: {
+    title: "Match",
+    subtitle: "Learners looking for a coach in your skills",
+    empty: "No learners are looking for your skills yet",
+    requested: (date) => `requested ${date}`,
+    noRequirement: "This learner has no requirement answers",
+    fields: {
+      level: "Level",
+      learning_for: "Learning for",
+      day: "Days",
+      time: "Time",
+      priority: "Priority",
+      learning_mode: "Mode",
+      place_to_learn: "Place",
+      province: "Province",
+    },
+  },
+  special: {
+    title: "Special skill",
+    subtitle: "Learners asked for these skills. Join an exam that is already scheduled, or choose a date and time.",
+    empty: "No special skill is looking for a coach right now",
+    finding: "Finding a coach",
+    requested: (date, count) => `requested ${date} · ${count} coach${count === 1 ? "" : "es"} interested`,
+    scheduled: "Scheduled exams for this skill",
+    noScheduled: "No exam is scheduled for this skill yet",
+    joinExam: "Join exam",
+    interested: (date, time) => `Interested · ${date} ${time}`,
+    interestButton: "Interested to exam",
+  },
+  interest: {
+    title: "Interested to exam?",
+    description: (skill) => `Choose the date and time you can take the exam for ${skill}.`,
+    date: "Date",
+    time: "Time",
+    select: "Select",
+    cancel: "Cancel",
+    save: "Save",
+    saving: "Saving...",
+  },
+};
+
+const coachTh: CoachText = {
+  loading: "กำลังโหลด...",
+  refresh: "รีเฟรช",
+  passed: "สอบผ่าน",
+  booked: "จองแล้ว",
+  category: "หมวดหมู่",
+  scoreInfo: (total, percent, pass) => `คะแนนเต็ม ${total} · ผ่าน ${percent}% (${pass})`,
+  detailTitle: "แนะนำตัวให้ผู้เรียนรู้จัก",
+  questions: {
+    about_coach: {
+      title: "แนะนำตัวคุณให้ผู้เรียนรู้จัก",
+      placeholder: "ประสบการณ์ สไตล์การสอน และสิ่งที่ผู้เรียนจะได้รับ",
+    },
+    cost: {
+      title: "ค่าสอนที่คุณต้องการเท่าไร?",
+      placeholder: "เช่น 500",
+      unit: "บาทต่อชั่วโมง",
+    },
+    course_description: {
+      title: "อธิบายคอร์สที่คุณจะสอน",
+      placeholder: "สอนอะไร แผนการสอน ใช้เวลานานเท่าไร และผู้เรียนต้องเตรียมอะไรบ้าง",
+    },
+    place_to_coach: { title: "คุณต้องการสอนที่ไหน?" },
+    coaching_mode: { title: "คุณต้องการสอนแบบไหน?" },
+  },
+  options: {
+    wherever: "ที่ไหนก็ได้",
+    public: "สถานที่สาธารณะ",
+    learner_home: "บ้านผู้เรียน",
+    class: "ห้องเรียน",
+    online: "ออนไลน์",
+    personal: "ตัวต่อตัว",
+  },
+  exam: {
+    title: "การสอบ",
+    myBookings: "การจองของฉัน",
+    noBookings: "คุณยังไม่ได้จองรอบสอบ",
+    finished: "เสร็จสิ้น",
+    waitingResult: "เข้าสอบแล้ว รอผลสอบ",
+    waitingAdmin: "รอผู้ดูแลระบบยืนยัน",
+    sessionEnded: "รอบสอบสิ้นสุดแล้ว",
+    checkIn: "เช็กอิน",
+    book: "จอง",
+    openSessions: "รอบสอบที่เปิดอยู่",
+    noOpen: "ไม่มีรอบสอบที่เปิดอยู่",
+    specialSessions: "รอบสอบพิเศษ",
+    noSpecial: "ไม่มีรอบสอบพิเศษ",
+  },
+  verification: {
+    title: "ผลการยืนยันทักษะ",
+    empty: "ยังไม่มีผลการสอบ",
+    status: { pass: "สอบผ่าน", fail: "ยังไม่ผ่าน", pending: "รอผล" },
+    attempts: (count) => `สอบ ${count} ครั้ง`,
+    best: (score, total) => `คะแนนสูงสุด ${score}/${total}`,
+    history: "ประวัติการสอบ",
+    noAttempts: "ยังไม่มีประวัติการสอบ",
+    pass: "ผ่าน",
+    fail: "ไม่ผ่าน",
+  },
+  match: {
+    title: "จับคู่",
+    subtitle: "ผู้เรียนที่กำลังหาโค้ชในทักษะของคุณ",
+    empty: "ยังไม่มีผู้เรียนที่หาโค้ชในทักษะของคุณ",
+    requested: (date) => `ขอเมื่อ ${date}`,
+    noRequirement: "ผู้เรียนคนนี้ยังไม่ได้ตอบคำถามความต้องการ",
+    fields: {
+      level: "ระดับ",
+      learning_for: "เรียนเพื่อ",
+      day: "วันที่สะดวก",
+      time: "ช่วงเวลา",
+      priority: "ความเร่งด่วน",
+      learning_mode: "รูปแบบ",
+      place_to_learn: "สถานที่",
+      province: "จังหวัด",
+    },
+  },
+  special: {
+    title: "ทักษะพิเศษ",
+    subtitle: "ทักษะที่ผู้เรียนขอเข้ามา เข้าร่วมรอบสอบที่มีอยู่แล้ว หรือเลือกวันและเวลาที่คุณสะดวก",
+    empty: "ตอนนี้ยังไม่มีทักษะพิเศษที่กำลังหาโค้ช",
+    finding: "กำลังหาโค้ช",
+    requested: (date, count) => `ขอเมื่อ ${date} · โค้ชสนใจ ${count} คน`,
+    scheduled: "รอบสอบของทักษะนี้",
+    noScheduled: "ยังไม่มีรอบสอบของทักษะนี้",
+    joinExam: "เข้าร่วมสอบ",
+    interested: (date, time) => `สนใจแล้ว · ${date} ${time}`,
+    interestButton: "สนใจสอบ",
+  },
+  interest: {
+    title: "สนใจสอบทักษะนี้?",
+    description: (skill) => `เลือกวันและเวลาที่คุณสะดวกสอบ ${skill}`,
+    date: "วันที่",
+    time: "เวลา",
+    select: "เลือก",
+    cancel: "ยกเลิก",
+    save: "บันทึก",
+    saving: "กำลังบันทึก...",
+  },
+};
+
+type ModalText = {
+  success: string;
+  error: string;
+  continue: string;
+  close: string;
+};
+
+const modalEn: ModalText = {
+  success: "Success",
+  error: "Error",
+  continue: "Continue",
+  close: "Close",
+};
+
+const modalTh: ModalText = {
+  success: "สำเร็จ",
+  error: "เกิดข้อผิดพลาด",
+  continue: "ดำเนินการต่อ",
+  close: "ปิด",
+};
+
+type RequirementText = {
+  wizardTitle: string;
+  questions: Record<RequirementKey, string>;
+  options: Record<string, string>;
+  provinces: Record<string, string>;
+};
+
+const requirementEn: RequirementText = {
+  wizardTitle: "Tell us what you need",
+  questions: {
+    level: "What is your learning level?",
+    learning_for: "What are you learning for?",
+    day: "Which days can you learn?",
+    time: "What time of day suits you?",
+    priority: "How soon do you want to start?",
+    learning_mode: "How do you want to learn?",
+    place_to_learn: "Where do you want to learn?",
+    province: "Which province are you in?",
+  },
+  options: {
+    junior_elementary: "Junior elementary",
+    senior_elementary: "Senior elementary",
+    junior_high: "Junior high",
+    senior_high: "Senior high (High School)",
+    university: "University",
+    working: "Working",
+    exam_preparation: "Exam preparation",
+    skill_development: "Skill development",
+    project_based: "Project based learning",
+    weekdays: "Monday - Friday",
+    weekend: "Saturday - Sunday",
+    everyday: "Everyday",
+    morning: "Morning",
+    afternoon: "Afternoon",
+    evening: "Evening",
+    night: "Night",
+    anytime: "Anytime",
+    normal: "Normal",
+    quick: "Quick",
+    urgent: "Urgent",
+    online: "Online",
+    personal: "Personal",
+    wherever: "Wherever",
+    public: "Public",
+    learner_home: "Learner home",
+    class: "Class",
+  },
+  provinces: {},
+};
+
+const requirementTh: RequirementText = {
+  wizardTitle: "บอกเราว่าคุณต้องการเรียนแบบไหน",
+  questions: {
+    level: "คุณเรียนอยู่ระดับไหน?",
+    learning_for: "คุณเรียนเพื่ออะไร?",
+    day: "คุณเรียนได้วันไหนบ้าง?",
+    time: "ช่วงเวลาไหนที่คุณสะดวก?",
+    priority: "คุณอยากเริ่มเรียนเร็วแค่ไหน?",
+    learning_mode: "คุณอยากเรียนแบบไหน?",
+    place_to_learn: "คุณอยากเรียนที่ไหน?",
+    province: "คุณอยู่จังหวัดอะไร?",
+  },
+  options: {
+    junior_elementary: "ประถมต้น",
+    senior_elementary: "ประถมปลาย",
+    junior_high: "มัธยมต้น",
+    senior_high: "มัธยมปลาย",
+    university: "มหาวิทยาลัย",
+    working: "วัยทำงาน",
+    exam_preparation: "เตรียมสอบ",
+    skill_development: "พัฒนาทักษะ",
+    project_based: "เรียนผ่านการทำโปรเจกต์",
+    weekdays: "จันทร์ - ศุกร์",
+    weekend: "เสาร์ - อาทิตย์",
+    everyday: "ทุกวัน",
+    morning: "เช้า",
+    afternoon: "บ่าย",
+    evening: "เย็น",
+    night: "กลางคืน",
+    anytime: "ได้ทุกเวลา",
+    normal: "ปกติ",
+    quick: "เร็ว",
+    urgent: "ด่วน",
+    online: "ออนไลน์",
+    personal: "ตัวต่อตัว",
+    wherever: "ที่ไหนก็ได้",
+    public: "สถานที่สาธารณะ",
+    learner_home: "บ้านผู้เรียน",
+    class: "ห้องเรียน",
+  },
+  provinces: {
+    "Amnat Charoen": "อำนาจเจริญ",
+    "Ang Thong": "อ่างทอง",
+    "Bangkok": "กรุงเทพมหานคร",
+    "Bueng Kan": "บึงกาฬ",
+    "Buriram": "บุรีรัมย์",
+    "Chachoengsao": "ฉะเชิงเทรา",
+    "Chai Nat": "ชัยนาท",
+    "Chaiyaphum": "ชัยภูมิ",
+    "Chanthaburi": "จันทบุรี",
+    "Chiang Mai": "เชียงใหม่",
+    "Chiang Rai": "เชียงราย",
+    "Chonburi": "ชลบุรี",
+    "Chumphon": "ชุมพร",
+    "Kalasin": "กาฬสินธุ์",
+    "Kamphaeng Phet": "กำแพงเพชร",
+    "Kanchanaburi": "กาญจนบุรี",
+    "Khon Kaen": "ขอนแก่น",
+    "Krabi": "กระบี่",
+    "Lampang": "ลำปาง",
+    "Lamphun": "ลำพูน",
+    "Loei": "เลย",
+    "Lopburi": "ลพบุรี",
+    "Mae Hong Son": "แม่ฮ่องสอน",
+    "Maha Sarakham": "มหาสารคาม",
+    "Mukdahan": "มุกดาหาร",
+    "Nakhon Nayok": "นครนายก",
+    "Nakhon Pathom": "นครปฐม",
+    "Nakhon Phanom": "นครพนม",
+    "Nakhon Ratchasima": "นครราชสีมา",
+    "Nakhon Sawan": "นครสวรรค์",
+    "Nakhon Si Thammarat": "นครศรีธรรมราช",
+    "Nan": "น่าน",
+    "Narathiwat": "นราธิวาส",
+    "Nong Bua Lamphu": "หนองบัวลำภู",
+    "Nong Khai": "หนองคาย",
+    "Nonthaburi": "นนทบุรี",
+    "Pathum Thani": "ปทุมธานี",
+    "Pattani": "ปัตตานี",
+    "Phang Nga": "พังงา",
+    "Phatthalung": "พัทลุง",
+    "Phayao": "พะเยา",
+    "Phetchabun": "เพชรบูรณ์",
+    "Phetchaburi": "เพชรบุรี",
+    "Phichit": "พิจิตร",
+    "Phitsanulok": "พิษณุโลก",
+    "Phra Nakhon Si Ayutthaya": "พระนครศรีอยุธยา",
+    "Phrae": "แพร่",
+    "Phuket": "ภูเก็ต",
+    "Prachinburi": "ปราจีนบุรี",
+    "Prachuap Khiri Khan": "ประจวบคีรีขันธ์",
+    "Ranong": "ระนอง",
+    "Ratchaburi": "ราชบุรี",
+    "Rayong": "ระยอง",
+    "Roi Et": "ร้อยเอ็ด",
+    "Sa Kaeo": "สระแก้ว",
+    "Sakon Nakhon": "สกลนคร",
+    "Samut Prakan": "สมุทรปราการ",
+    "Samut Sakhon": "สมุทรสาคร",
+    "Samut Songkhram": "สมุทรสงคราม",
+    "Saraburi": "สระบุรี",
+    "Satun": "สตูล",
+    "Sing Buri": "สิงห์บุรี",
+    "Sisaket": "ศรีสะเกษ",
+    "Songkhla": "สงขลา",
+    "Sukhothai": "สุโขทัย",
+    "Suphan Buri": "สุพรรณบุรี",
+    "Surat Thani": "สุราษฎร์ธานี",
+    "Surin": "สุรินทร์",
+    "Tak": "ตาก",
+    "Trang": "ตรัง",
+    "Trat": "ตราด",
+    "Ubon Ratchathani": "อุบลราชธานี",
+    "Udon Thani": "อุดรธานี",
+    "Uthai Thani": "อุทัยธานี",
+    "Uttaradit": "อุตรดิตถ์",
+    "Yala": "ยะลา",
+    "Yasothon": "ยโสธร",
+  },
+};
+
+type SelectText = {
+  placeholder: string;
+  search: string;
+  noResults: string;
+};
+
+const selectEn: SelectText = {
+  placeholder: "Select an option",
+  search: "Type to search...",
+  noResults: "No results found",
+};
+
+const selectTh: SelectText = {
+  placeholder: "เลือกคำตอบ",
+  search: "พิมพ์เพื่อค้นหา...",
+  noResults: "ไม่พบผลลัพธ์",
+};
+
+type ConfirmText = {
+  confirm: string;
+  cancel: string;
+  sending: string;
+};
+
+const confirmEn: ConfirmText = {
+  confirm: "Confirm",
+  cancel: "Cancel",
+  sending: "Sending...",
+};
+
+const confirmTh: ConfirmText = {
+  confirm: "ยืนยัน",
+  cancel: "ยกเลิก",
+  sending: "กำลังส่ง...",
+};
+
+type LearnerText = {
+  loading: string;
+  refresh: string;
+  skill: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    alreadyRequested: string;
+    requestCoach: string;
+    cantFind: string;
+    requestSpecial: string;
+    specialUnavailable: string;
+    myRequests: string;
+    viewMatching: string;
+    noRequests: string;
+    requested: string;
+    mySpecial: string;
+    specialStatus: Record<SpecialStatus, string>;
+    confirmTitle: (skill: string) => string;
+    confirmMessage: string;
+    confirmLabel: string;
+    descriptionPlaceholder: string;
+  };
+  specialRequest: {
+    title: string;
+    subtitle: string;
+    skill: string;
+    skillPlaceholder: string;
+    category: string;
+    chooseCategory: string;
+    description: string;
+    descriptionPlaceholder: string;
+    cancel: string;
+    send: string;
+    sending: string;
+  };
+  match: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    chooseSkill: string;
+    requested: (date: string, special: boolean) => string;
+    learningFor: (text: string) => string;
+    noCoach: string;
+    course: string;
+    cost: string;
+    costValue: (cost: string) => string;
+    place: string;
+    mode: string;
+    noDetail: string;
+  };
+};
+
+const learnerEn: LearnerText = {
+  loading: "Loading...",
+  refresh: "Refresh",
+  skill: {
+    title: "Learn a skill",
+    subtitle: "Choose a skill you want to learn. Coaches who passed it are listed on your Match page.",
+    empty: "No skills yet",
+    alreadyRequested: "Already requested",
+    requestCoach: "Request a coach for this skill",
+    cantFind: "Can't find the skill you want to learn? You can request a special skill.",
+    requestSpecial: "Request a special skill",
+    specialUnavailable: "Special skill requests are not available yet. The admin has not added any category.",
+    myRequests: "My requests",
+    viewMatching: "View matching coaches →",
+    noRequests: "You have not requested a skill yet",
+    requested: "Requested",
+    mySpecial: "My special requests",
+    specialStatus: {
+      waiting: "Waiting for admin",
+      finding_coach: "Finding a coach",
+      approved: "Approved",
+      rejected: "Rejected",
+    },
+    confirmTitle: (skill) => `Learn ${skill}?`,
+    confirmMessage: "Do you want to learn this skill? Matching coaches will be listed on your Match page.",
+    confirmLabel: "Yes, request a coach",
+    descriptionPlaceholder: "Tell the coach what you want to learn (optional)",
+  },
+  specialRequest: {
+    title: "Request a special skill",
+    subtitle: "The admin will review your request.",
+    skill: "Skill to learn",
+    skillPlaceholder: "e.g. Photography",
+    category: "Category",
+    chooseCategory: "Choose a category",
+    description: "Description",
+    descriptionPlaceholder: "What do you want to learn? (optional)",
+    cancel: "Cancel",
+    send: "Send request",
+    sending: "Sending...",
+  },
+  match: {
+    title: "Match",
+    subtitle: "Coaches who passed the skills you requested",
+    empty: "Nothing to show yet. Choose a skill, or wait until a coach passes a skill you requested.",
+    chooseSkill: "Choose a skill",
+    requested: (date, special) => `${special ? "special skill · " : ""}requested ${date}`,
+    learningFor: (text) => `Learning for: ${text}`,
+    noCoach: "No coach has passed this skill yet. Check again later.",
+    course: "Course",
+    cost: "Cost",
+    costValue: (cost) => `${cost} THB per hour`,
+    place: "Place",
+    mode: "Mode",
+    noDetail: "This coach has not added details yet",
+  },
+};
+
+const learnerTh: LearnerText = {
+  loading: "กำลังโหลด...",
+  refresh: "รีเฟรช",
+  skill: {
+    title: "เลือกทักษะที่จะเรียน",
+    subtitle: "เลือกทักษะที่คุณอยากเรียน โค้ชที่สอบผ่านทักษะนั้นจะแสดงในหน้าจับคู่",
+    empty: "ยังไม่มีทักษะ",
+    alreadyRequested: "ขอเรียนแล้ว",
+    requestCoach: "ขอโค้ชสำหรับทักษะนี้",
+    cantFind: "ไม่พบทักษะที่อยากเรียน? คุณขอทักษะพิเศษได้",
+    requestSpecial: "ขอทักษะพิเศษ",
+    specialUnavailable: "ยังขอทักษะพิเศษไม่ได้ เพราะผู้ดูแลระบบยังไม่ได้เพิ่มหมวดหมู่",
+    myRequests: "คำขอของฉัน",
+    viewMatching: "ดูโค้ชที่ตรงกัน →",
+    noRequests: "คุณยังไม่ได้ขอเรียนทักษะใด",
+    requested: "ขอแล้ว",
+    mySpecial: "คำขอทักษะพิเศษของฉัน",
+    specialStatus: {
+      waiting: "รอผู้ดูแลระบบ",
+      finding_coach: "กำลังหาโค้ช",
+      approved: "อนุมัติแล้ว",
+      rejected: "ปฏิเสธแล้ว",
+    },
+    confirmTitle: (skill) => `เรียน ${skill}?`,
+    confirmMessage: "คุณต้องการเรียนทักษะนี้ใช่ไหม? โค้ชที่ตรงกันจะแสดงในหน้าจับคู่",
+    confirmLabel: "ใช่ ขอโค้ช",
+    descriptionPlaceholder: "บอกโค้ชว่าคุณอยากเรียนอะไร (ไม่บังคับ)",
+  },
+  specialRequest: {
+    title: "ขอทักษะพิเศษ",
+    subtitle: "ผู้ดูแลระบบจะตรวจสอบคำขอของคุณ",
+    skill: "ทักษะที่อยากเรียน",
+    skillPlaceholder: "เช่น การถ่ายภาพ",
+    category: "หมวดหมู่",
+    chooseCategory: "เลือกหมวดหมู่",
+    description: "รายละเอียด",
+    descriptionPlaceholder: "คุณอยากเรียนอะไร? (ไม่บังคับ)",
+    cancel: "ยกเลิก",
+    send: "ส่งคำขอ",
+    sending: "กำลังส่ง...",
+  },
+  match: {
+    title: "จับคู่",
+    subtitle: "โค้ชที่สอบผ่านทักษะที่คุณขอเรียน",
+    empty: "ยังไม่มีข้อมูล เลือกทักษะที่อยากเรียน หรือรอจนกว่าจะมีโค้ชสอบผ่านทักษะที่คุณขอ",
+    chooseSkill: "เลือกทักษะ",
+    requested: (date, special) => `${special ? "ทักษะพิเศษ · " : ""}ขอเมื่อ ${date}`,
+    learningFor: (text) => `เป้าหมาย: ${text}`,
+    noCoach: "ยังไม่มีโค้ชที่สอบผ่านทักษะนี้ ลองกลับมาดูใหม่ภายหลัง",
+    course: "คอร์ส",
+    cost: "ค่าสอน",
+    costValue: (cost) => `${cost} บาทต่อชั่วโมง`,
+    place: "สถานที่",
+    mode: "รูปแบบ",
+    noDetail: "โค้ชคนนี้ยังไม่ได้เพิ่มรายละเอียด",
+  },
+};
+
 export const languages = {
   home: { en: homeEn, th: homeTh },
   introduce: { en: introduceEn, th: introduceTh },
@@ -611,6 +1376,15 @@ export const languages = {
   profile: { en: profileEn, th: profileTh },
   header: { en: headerEn, th: headerTh },
   admin: { en: adminEn, th: adminTh },
+  register: { en: registerEn, th: registerTh },
+  wizard: { en: wizardEn, th: wizardTh },
+  phone: { en: phoneEn, th: phoneTh },
+  coach: { en: coachEn, th: coachTh },
+  modal: { en: modalEn, th: modalTh },
+  requirement: { en: requirementEn, th: requirementTh },
+  select: { en: selectEn, th: selectTh },
+  confirm: { en: confirmEn, th: confirmTh },
+  learner: { en: learnerEn, th: learnerTh },
 };
 
 export function usePageLang<P extends keyof typeof languages>(page: P): (typeof languages)[P][Lang] {

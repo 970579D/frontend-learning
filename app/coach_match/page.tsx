@@ -6,27 +6,30 @@ import { RefreshCw, UserRound } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import PhoneButton from "@/app/components/phone_button/page";
 import { useAuth } from "@/app/lib/auth";
-import { labelOf, RequirementKey } from "@/app/lib/requirement";
+import { RequirementKey, useRequirementText } from "@/app/lib/requirement";
 import { roleTheme } from "@/app/lib/theme";
 import { api, imageUrl, isSuccess, MatchRequest } from "@/app/lib/api";
-import { formatDateTime } from "../lib/utils";
+import { usePageLang } from "@/app/lib/language";
+import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
-const FIELDS: { key: RequirementKey; label: string }[] = [
-  { key: "level", label: "Level" },
-  { key: "learning_for", label: "Learning for" },
-  { key: "day", label: "Days" },
-  { key: "time", label: "Time" },
-  { key: "priority", label: "Priority" },
-  { key: "learning_mode", label: "Mode" },
-  { key: "place_to_learn", label: "Place" },
-  { key: "province", label: "Province" },
+const FIELDS: RequirementKey[] = [
+  "level",
+  "learning_for",
+  "day",
+  "time",
+  "priority",
+  "learning_mode",
+  "place_to_learn",
+  "province",
 ];
 
 export default function CoachMatchPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("coach");
+  const { labelOf } = useRequirementText();
   const [items, setItems] = useState<MatchRequest[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [tick, setTick] = useState(0);
@@ -56,7 +59,7 @@ export default function CoachMatchPage() {
   }, [ready, user, router, tick]);
 
   if (!ready || !user || user.role !== "coach") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const username = user.username;
@@ -65,8 +68,8 @@ export default function CoachMatchPage() {
     <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Match</h1>
-          <p className="mt-1 text-sm text-gray-400">Learners looking for a coach in your skills</p>
+          <h1 className="text-2xl font-semibold text-white">{lang.match.title}</h1>
+          <p className="mt-1 text-sm text-gray-400">{lang.match.subtitle}</p>
         </div>
         <button
           type="button"
@@ -74,13 +77,13 @@ export default function CoachMatchPage() {
           className="flex items-center gap-1 rounded border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-800"
         >
           <RefreshCw size={14} />
-          Refresh
+          {lang.refresh}
         </button>
       </div>
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          No learners are looking for your skills yet
+          {lang.match.empty}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
@@ -105,7 +108,7 @@ export default function CoachMatchPage() {
                       <p className="font-semibold text-white">
                         {r.learner.firstname} {r.learner.lastname}
                       </p>
-                      <p className="text-xs text-gray-500">requested {formatDateTime(r.create_date)}</p>
+                      <p className="text-xs text-gray-500">{lang.match.requested(formatDateTime(r.create_date))}</p>
                     </div>
                   </div>
 
@@ -116,15 +119,15 @@ export default function CoachMatchPage() {
 
                 {r.requirement ? (
                   <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
-                    {FIELDS.map(({ key, label }) => (
+                    {FIELDS.map((key) => (
                       <div key={key}>
-                        <dt className="text-xs text-gray-500">{label}</dt>
+                        <dt className="text-xs text-gray-500">{lang.match.fields[key]}</dt>
                         <dd className="text-gray-100">{labelOf(key, r.requirement![key])}</dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p className="mt-4 text-xs text-gray-600">This learner has no requirement answers</p>
+                  <p className="mt-4 text-xs text-gray-600">{lang.match.noRequirement}</p>
                 )}
 
                 <div className="mt-4 flex justify-end">

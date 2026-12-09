@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import CustomSelect from "@/app/components/custom_select/page";
 import type { Question } from "@/app/lib/requirement";
+import { usePageLang } from "@/app/lib/language";
 
 type WizardProps<T extends Record<string, string>> = {
   title: string;
@@ -35,6 +36,7 @@ export default function QuestionWizard<T extends Record<string, string>>({
   questions,
   onFinish,
 }: WizardProps<T>) {
+  const lang = usePageLang("wizard");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
@@ -70,7 +72,7 @@ export default function QuestionWizard<T extends Record<string, string>>({
     >
       <h2 className="text-xl font-semibold text-white">{title}</h2>
       <p className="mt-1 text-sm text-gray-400">
-        Question {step + 1} of {questions.length}
+        {lang.progress(step + 1, questions.length)}
       </p>
 
       <h3 className="mt-6 text-lg font-medium text-gray-100">
@@ -117,7 +119,7 @@ export default function QuestionWizard<T extends Record<string, string>>({
             options={options}
             value={value}
             onChange={choose}
-            placeholder="Select an option"
+            placeholder={lang.selectOption}
             ariaLabel={question.title}
           />
         </div>
@@ -151,7 +153,7 @@ export default function QuestionWizard<T extends Record<string, string>>({
         disabled={!valid}
         className="mt-5 w-full rounded-lg bg-blue-600 p-3.5 font-medium text-white transition hover:bg-blue-500 disabled:opacity-50"
       >
-        {isLast ? "Finish" : "Next Question →"}
+        {isLast ? lang.finish : lang.next}
       </button>
 
       {step > 0 && (
@@ -161,7 +163,7 @@ export default function QuestionWizard<T extends Record<string, string>>({
           className="mx-auto mt-3 flex items-center gap-1 text-sm text-gray-400 hover:text-gray-200"
         >
           <ArrowLeft size={14} />
-          Previous question
+          {lang.previous}
         </button>
       )}
     </form>
