@@ -7,6 +7,8 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, CategoryData, isSuccess, SkillData } from "@/app/lib/api";
+import { usePageLang } from "@/app/lib/language";
+import { formatDate } from "@/app/lib/utils";
 
 const inputClass =
   "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
@@ -16,6 +18,7 @@ type Notice = { type: "success" | "error"; message: string } | null;
 export default function AdminSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("admin");
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
   const [form, setForm] = useState({ skill_name: "", category_name: "" });
@@ -60,18 +63,18 @@ export default function AdminSkillPage() {
   }
 
   if (!ready || !user || user.role !== "admin") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
     <div className="mx-auto mt-10 w-full max-w-4xl px-4 pb-16">
-      <h1 className="mb-6 text-2xl font-semibold text-white">Skill</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-white">{lang.skillPage.title}</h1>
 
       {categories.length === 0 ? (
         <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-400">
-          Create a category first.{" "}
+          {lang.skillPage.noCategory}{" "}
           <Link href="/admin_category" className="text-blue-400 hover:underline">
-            Go to Category
+            {lang.skillPage.goToCategory}
           </Link>
         </p>
       ) : (
@@ -80,14 +83,14 @@ export default function AdminSkillPage() {
           className="mb-8 flex flex-col gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:flex-row sm:items-end"
         >
           <label className="flex flex-1 flex-col gap-1 text-sm text-gray-400">
-            Category
+            {lang.skillPage.category}
             <select
               className={inputClass}
               value={form.category_name}
               onChange={(e) => setForm({ ...form, category_name: e.target.value })}
               required
             >
-              <option value="">Choose a category</option>
+              <option value="">{lang.skillPage.chooseCategory}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.category_name}>
                   {c.category_name}
@@ -97,7 +100,7 @@ export default function AdminSkillPage() {
           </label>
 
           <label className="flex flex-1 flex-col gap-1 text-sm text-gray-400">
-            Skill name
+            {lang.skillPage.name}
             <input
               className={inputClass}
               value={form.skill_name}
@@ -111,7 +114,7 @@ export default function AdminSkillPage() {
             disabled={loading}
             className="rounded bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {loading ? "Creating..." : "Create"}
+            {loading ? lang.creating : lang.create}
           </button>
         </form>
       )}
@@ -127,7 +130,7 @@ export default function AdminSkillPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold text-white">{c.category_name}</h2>
                   <span className="rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-300">
-                    {group.length} skill{group.length === 1 ? "" : "s"}
+                    {lang.skillPage.count(group.length)}
                   </span>
                 </div>
 
@@ -137,17 +140,17 @@ export default function AdminSkillPage() {
                   className="mt-3 flex items-center gap-1 text-sm text-gray-400 hover:text-gray-200"
                 >
                   <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
-                  Skills
+                  {lang.skillPage.skills}
                 </button>
 
                 {isOpen && (
                   <div className="mt-4 flex flex-wrap gap-2 px-1">
-                    {group.length === 0 && <span className="px-2 text-sm text-gray-600">No skills yet</span>}
+                    {group.length === 0 && <span className="px-2 text-sm text-gray-600">{lang.skillPage.empty}</span>}
 
                     {group.map((s) => (
                       <span
                         key={s.id}
-                        title={new Date(s.create_date).toLocaleDateString()}
+                        title={formatDate(s.create_date)}
                         className="rounded-full bg-gray-800/60 px-4 py-1.5 text-sm text-gray-400"
                       >
                         {s.skill_name}

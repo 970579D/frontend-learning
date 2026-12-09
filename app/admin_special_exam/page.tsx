@@ -6,28 +6,27 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SpecialSkillOption } from "@/app/lib/api";
+import { usePageLang } from "@/app/lib/language";
+import { formatDateTime } from "@/app/lib/utils";
 
 const inputClass =
   "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
-const fmt = (iso: string) => new Date(iso).toLocaleString();
 const statusCls = {
   open: "bg-emerald-900/60 text-emerald-300",
   closed: "bg-gray-800 text-gray-300",
   finished: "bg-blue-900/60 text-blue-300",
 } as const;
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const STATUSES: ExamSession["status"][] = ["open", "closed", "finished"];
 
-const optionLabel = (iso: string, coaches: string[]) => {
-  const d = new Date(iso);
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())} (${coaches.join(", ")})`;
-};
+const optionLabel = (iso: string, coaches: string[]) => `${formatDateTime(iso)} (${coaches.join(", ")})`;
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
 export default function AdminSpecialExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("admin");
   const [sessions, setSessions] = useState<ExamSession[]>([]);
   const [options, setOptions] = useState<SpecialSkillOption[]>([]);
   const [form, setForm] = useState({ skill: "", exam_time: "", total_score: "100", pass_percent: "50" });
@@ -97,18 +96,18 @@ export default function AdminSpecialExamPage() {
   }
 
   if (!ready || !user || user.role !== "admin") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const times = options.find((o) => o.skill === form.skill)?.times ?? [];
 
   return (
     <div className="mx-auto mt-10 w-full max-w-4xl px-4 pb-16">
-      <h1 className="mb-6 text-2xl font-semibold text-white">Special exam sessions</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-white">{lang.exam.specialTitle}</h1>
 
       {options.length === 0 ? (
         <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-sm text-gray-400">
-          No special skill has an interested coach yet. Start finding a coach on Requested skill first.
+          {lang.exam.noOptions}
         </p>
       ) : (
         <form
@@ -116,14 +115,14 @@ export default function AdminSpecialExamPage() {
           className="mb-8 flex flex-col gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:flex-row sm:flex-wrap sm:items-end"
         >
           <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-gray-400">
-            Skill
+            {lang.skill}
             <select
               className={inputClass}
               value={form.skill}
               onChange={(e) => setForm({ ...form, skill: e.target.value, exam_time: "" })}
               required
             >
-              <option value="">Choose a skill</option>
+              <option value="">{lang.chooseSkill}</option>
               {options.map((o) => (
                 <option key={o.skill} value={o.skill}>
                   {o.skill}
@@ -133,7 +132,7 @@ export default function AdminSpecialExamPage() {
           </label>
 
           <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-gray-400">
-            Date and time
+            {lang.exam.dateTime}
             <select
               className={inputClass}
               value={form.exam_time}
@@ -141,7 +140,7 @@ export default function AdminSpecialExamPage() {
               disabled={!form.skill}
               required
             >
-              <option value="">{form.skill ? "Choose a time" : "Choose a skill first"}</option>
+              <option value="">{form.skill ? lang.exam.chooseTime : lang.exam.chooseSkillFirst}</option>
               {times.map((t) => (
                 <option key={t.exam_time} value={t.exam_time}>
                   {optionLabel(t.exam_time, t.coaches)}
@@ -151,7 +150,7 @@ export default function AdminSpecialExamPage() {
           </label>
 
           <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
-            Total score
+            {lang.totalScore}
             <input
               type="number"
               min={1}
@@ -164,7 +163,7 @@ export default function AdminSpecialExamPage() {
           </label>
 
           <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
-            Pass percent
+            {lang.passPercent}
             <input
               type="number"
               min={1}
@@ -177,14 +176,14 @@ export default function AdminSpecialExamPage() {
           </label>
 
           <button className="rounded bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-500">
-            Create
+            {lang.create}
           </button>
         </form>
       )}
 
       {sessions.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          No special exam sessions yet
+          {lang.exam.specialEmpty}
         </p>
       ) : (
         <div className="flex flex-col gap-4">
@@ -197,22 +196,26 @@ export default function AdminSpecialExamPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold text-white">{s.skill}</h2>
-                    <p className="text-sm text-red-100/80">{fmt(s.exam_time)}</p>
+                    <p className="text-sm text-red-100/80">{formatDateTime(s.exam_time)}</p>
                     <p className="text-xs text-red-200/60">
-                      Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
+                      {lang.exam.scoreInfo(s.total_score, s.pass_percent, s.pass_score)}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>{s.status}</span>
+                    <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>
+                      {lang.exam.status[s.status]}
+                    </span>
                     <select
                       value={s.status}
                       onChange={(e) => changeStatus(s.uuid, e.target.value as ExamSession["status"])}
                       className="rounded border border-gray-700 bg-gray-800 p-1 text-xs text-gray-200"
                     >
-                      <option value="open">open</option>
-                      <option value="closed">closed</option>
-                      <option value="finished">finished</option>
+                      {STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {lang.exam.status[status]}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -223,12 +226,12 @@ export default function AdminSpecialExamPage() {
                   className="mt-3 flex items-center gap-1 text-sm text-red-100/80 hover:text-white"
                 >
                   <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
-                  {s.booking_count} booking{s.booking_count === 1 ? "" : "s"}
+                  {lang.exam.bookings(s.booking_count)}
                 </button>
 
                 {isOpen && (
                   <ul className="mt-3 divide-y divide-red-500/20 text-sm">
-                    {list.length === 0 && <li className="py-2 text-red-100/60">No bookings</li>}
+                    {list.length === 0 && <li className="py-2 text-red-100/60">{lang.exam.noBookings}</li>}
 
                     {list.map((b, index) => (
                       <li key={b.uuid} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -244,11 +247,11 @@ export default function AdminSpecialExamPage() {
                                   : "bg-gray-800 text-gray-400"
                             }`}
                           >
-                            {b.verified ? "Attended" : b.checked_in ? "Checked in" : "Not checked in"}
+                            {b.verified ? lang.exam.attended : b.checked_in ? lang.exam.checkedIn : lang.exam.notCheckedIn}
                           </span>
                           {b.assessed && (
                             <span className="rounded-full bg-blue-900/60 px-2 py-0.5 text-xs text-blue-300">
-                              Assessed
+                              {lang.exam.assessed}
                             </span>
                           )}
                         </div>
@@ -259,7 +262,7 @@ export default function AdminSpecialExamPage() {
                             onClick={() => verify(b)}
                             className="rounded border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:bg-gray-800"
                           >
-                            Verify
+                            {lang.exam.verify}
                           </button>
                         )}
                       </li>

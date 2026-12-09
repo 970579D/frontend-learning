@@ -8,6 +8,7 @@ import { useAuth } from "@/app/lib/auth";
 import { roleTheme } from "@/app/lib/theme";
 import { formatDateTime, formatDayString } from "@/app/lib/utils";
 import { AdminSpecialRequest, api, imageUrl, isSuccess, SpecialStatus } from "@/app/lib/api";
+import { usePageLang } from "@/app/lib/language";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
@@ -18,16 +19,10 @@ const statusCls: Record<SpecialStatus, string> = {
   rejected: "bg-red-900/50 text-red-300",
 };
 
-const statusLabel: Record<SpecialStatus, string> = {
-  waiting: "waiting",
-  finding_coach: "Finding a coach",
-  approved: "approved",
-  rejected: "rejected",
-};
-
 export default function AdminRequestedSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("admin");
   const [items, setItems] = useState<AdminSpecialRequest[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [tick, setTick] = useState(0);
@@ -66,7 +61,7 @@ export default function AdminRequestedSkillPage() {
   }
 
   if (!ready || !user || user.role !== "admin") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const waiting = items.filter((i) => i.status === "waiting").length;
@@ -75,10 +70,8 @@ export default function AdminRequestedSkillPage() {
     <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Requested skills</h1>
-          <p className="mt-1 text-sm text-gray-400">
-            Skills learners asked for that are not in the list yet · {waiting} waiting
-          </p>
+          <h1 className="text-2xl font-semibold text-white">{lang.requested.title}</h1>
+          <p className="mt-1 text-sm text-gray-400">{lang.requested.subtitle(waiting)}</p>
         </div>
         <button
           type="button"
@@ -86,13 +79,13 @@ export default function AdminRequestedSkillPage() {
           className="flex items-center gap-1 rounded border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-800"
         >
           <RefreshCw size={14} />
-          Refresh
+          {lang.refresh}
         </button>
       </div>
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          No special skill requests yet
+          {lang.requested.empty}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
@@ -104,10 +97,10 @@ export default function AdminRequestedSkillPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
-                    <p className="text-sm text-gray-400">Category: {r.category}</p>
+                    <p className="text-sm text-gray-400">{lang.requested.category}: {r.category}</p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs ${statusCls[r.status]}`}>
-                    {statusLabel[r.status]}
+                    {lang.requested.status[r.status]}
                   </span>
                 </div>
 
@@ -142,17 +135,17 @@ export default function AdminRequestedSkillPage() {
                       className={`inline-flex items-center gap-1.5 rounded px-4 py-1.5 text-sm font-medium text-white transition hover:brightness-110 ${roleTheme.admin.solid}`}
                     >
                       <Search size={14} />
-                      Find a coach
+                      {lang.requested.findCoach}
                     </button>
                   </div>
                 )}
 
                 {(r.status === "finding_coach" || r.interests.length > 0) && (
                   <div className="mt-4 border-t border-gray-800 pt-4">
-                    <p className="text-xs text-gray-500">Interested coaches ({r.interests.length})</p>
+                    <p className="text-xs text-gray-500">{lang.requested.interested(r.interests.length)}</p>
 
                     {r.interests.length === 0 ? (
-                      <p className="mt-2 text-sm text-gray-600">No coach has shown interest yet</p>
+                      <p className="mt-2 text-sm text-gray-600">{lang.requested.noInterest}</p>
                     ) : (
                       <ul className="mt-2 flex flex-col gap-2">
                         {r.interests.map((c) => {

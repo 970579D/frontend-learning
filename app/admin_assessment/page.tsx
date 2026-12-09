@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ExamAssessment, isSuccess } from "@/app/lib/api";
-
-const fmt = (iso: string) => new Date(iso).toLocaleString();
+import { usePageLang } from "@/app/lib/language";
+import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
 export default function AdminAssessmentPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("admin");
   const [items, setItems] = useState<ExamAssessment[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<Notice>(null);
@@ -41,25 +42,30 @@ export default function AdminAssessmentPage() {
   async function saveResult(item: ExamAssessment) {
     const score = Number(scores[item.booking_uuid]);
     if (!Number.isInteger(score) || score < 0 || score > item.total_score) {
-      setNotice({ type: "error", message: `Score must be a whole number from 0 to ${item.total_score}` });
+      setNotice({ type: "error", message: lang.assessment.scoreRange(item.total_score) });
       return;
     }
 
     const res = await api.exam_result(item.booking_uuid, score);
-    if (!isSuccess(res)) {
+    if (!isSuccess(res) || !res.data) {
       setNotice({ type: "error", message: res.message });
       return;
     }
 
     setNotice({
       type: "success",
-      message: `${res.message}: attempt ${res.data?.round_attempt}, ${res.data?.score}/${res.data?.total_score} (${res.data?.status})`,
+      message: lang.assessment.saved(
+        res.data.round_attempt,
+        res.data.score,
+        res.data.total_score,
+        res.data.status === "pass",
+      ),
     });
     setTick((t) => t + 1);
   }
 
   if (!ready || !user || user.role !== "admin") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const waiting = items.filter((i) => !i.assessed);
@@ -67,12 +73,12 @@ export default function AdminAssessmentPage() {
 
   return (
     <div className="mx-auto mt-10 w-full max-w-4xl px-4 pb-16">
-      <h1 className="mb-6 text-2xl font-semibold text-white">Assessment</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-white">{lang.assessment.title}</h1>
 
-      <h2 className="mb-3 text-sm text-gray-400">Waiting for assessment</h2>
+      <h2 className="mb-3 text-sm text-gray-400">{lang.assessment.waiting}</h2>
       {waiting.length === 0 ? (
         <p className="mb-8 rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-500">
-          No coaches are waiting for a result
+          {lang.assessment.waitingEmpty}
         </p>
       ) : (
         <ul className="mb-8 flex flex-col gap-3">
@@ -84,7 +90,7 @@ export default function AdminAssessmentPage() {
               <div>
                 <p className="font-semibold text-white">{i.username}</p>
                 <p className="text-sm text-gray-400">
-                  {i.skill} · {fmt(i.exam_time)} · total {i.total_score}, pass at {i.pass_score}
+                  {i.skill} · {formatDateTime(i.exam_time)} · {lang.assessment.scoreInfo(i.total_score, i.pass_score)}
                 </p>
               </div>
 
@@ -103,7 +109,7 @@ export default function AdminAssessmentPage() {
                   onClick={() => saveResult(i)}
                   className="rounded bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-500"
                 >
-                  Save result
+                  {lang.assessment.saveResult}
                 </button>
               </div>
             </li>
@@ -111,10 +117,10 @@ export default function AdminAssessmentPage() {
         </ul>
       )}
 
-      <h2 className="mb-3 text-sm text-gray-400">Assessed</h2>
+      <h2 className="mb-3 text-sm text-gray-400">{lang.assessment.assessed}</h2>
       {done.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-6 text-center text-gray-500">
-          No results saved yet
+          {lang.assessment.assessedEmpty}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -126,13 +132,13 @@ export default function AdminAssessmentPage() {
               <div>
                 <p className="font-semibold text-white">{i.username}</p>
                 <p className="text-sm text-gray-400">
-                  {i.skill} · {fmt(i.exam_time)}
+                  {i.skill} · {formatDateTime(i.exam_time)}
                 </p>
               </div>
 
               <div className="flex items-center gap-3 text-sm">
                 <span className="text-gray-400">
-                  Attempt {i.round_attempt} · {i.score}/{i.total_score}
+                  {lang.assessment.attempt(i.round_attempt, i.score, i.total_score)}
                 </span>
                 <span
                   className={`rounded-full px-3 py-1 text-xs ${
@@ -141,7 +147,7 @@ export default function AdminAssessmentPage() {
                       : "bg-red-900/50 text-red-300"
                   }`}
                 >
-                  {i.result === "pass" ? "Passed" : "Not passed"}
+                  {i.result === "pass" ? lang.passed : lang.notPassed}
                 </span>
               </div>
             </li>

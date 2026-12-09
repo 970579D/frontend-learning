@@ -6,7 +6,8 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SkillData } from "@/app/lib/api";
-import { formatDateTime } from "../lib/utils";
+import { usePageLang } from "@/app/lib/language";
+import { formatDate, formatDateTime, TIME_SLOTS, todayString } from "@/app/lib/utils";
 
 const inputClass =
   "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
@@ -16,28 +17,16 @@ const statusCls = {
   finished: "bg-blue-900/60 text-blue-300",
 } as const;
 
-const TIME_SLOTS = Array.from({ length: 53 }, (_, i) => {
-  const total = 8 * 60 + i * 15;
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-});
-
-const todayString = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+const STATUSES: ExamSession["status"][] = ["open", "closed", "finished"];
 
 const isExpired = (s: ExamSession) => new Date(s.exam_time).getTime() < Date.now();
-
-const dayLabel = (iso: string) => {
-  const d = new Date(iso);
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-};
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
 export default function AdminExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("admin");
   const [sessions, setSessions] = useState<ExamSession[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
   const [form, setForm] = useState({
@@ -113,7 +102,7 @@ export default function AdminExamPage() {
   }
 
   if (!ready || !user || user.role !== "admin") {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   const activeSessions = sessions
@@ -123,7 +112,7 @@ export default function AdminExamPage() {
 
   const expiredGroups = Object.entries(
     expiredSessions.reduce<Record<string, ExamSession[]>>((acc, s) => {
-      const day = dayLabel(s.exam_time);
+      const day = formatDate(s.exam_time);
       (acc[day] ??= []).push(s);
       return acc;
     }, {}),
@@ -143,20 +132,24 @@ export default function AdminExamPage() {
             <h2 className="text-lg font-semibold text-white">{s.skill}</h2>
             <p className="text-sm text-gray-400">{formatDateTime(s.exam_time)}</p>
             <p className="text-xs text-gray-500">
-              Total score {s.total_score} · pass {s.pass_percent}% ({s.pass_score})
+              {lang.exam.scoreInfo(s.total_score, s.pass_percent, s.pass_score)}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>{s.status}</span>
+            <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>
+              {lang.exam.status[s.status]}
+            </span>
             <select
               value={s.status}
               onChange={(e) => changeStatus(s.uuid, e.target.value as ExamSession["status"])}
               className="rounded border border-gray-700 bg-gray-800 p-1 text-xs text-gray-200"
             >
-              <option value="open">open</option>
-              <option value="closed">closed</option>
-              <option value="finished">finished</option>
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {lang.exam.status[status]}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -167,12 +160,12 @@ export default function AdminExamPage() {
           className="mt-3 flex items-center gap-1 text-sm text-gray-400 hover:text-gray-200"
         >
           <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
-          {s.booking_count} booking{s.booking_count === 1 ? "" : "s"}
+          {lang.exam.bookings(s.booking_count)}
         </button>
 
         {isOpen && (
           <ul className="mt-3 divide-y divide-gray-800 text-sm">
-            {list.length === 0 && <li className="py-2 text-gray-500">No bookings</li>}
+            {list.length === 0 && <li className="py-2 text-gray-500">{lang.exam.noBookings}</li>}
 
             {list.map((b, index) => (
               <li key={b.uuid} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -188,11 +181,11 @@ export default function AdminExamPage() {
                           : "bg-gray-800 text-gray-400"
                     }`}
                   >
-                    {b.verified ? "Attended" : b.checked_in ? "Checked in" : "Not checked in"}
+                    {b.verified ? lang.exam.attended : b.checked_in ? lang.exam.checkedIn : lang.exam.notCheckedIn}
                   </span>
                   {b.assessed && (
                     <span className="rounded-full bg-blue-900/60 px-2 py-0.5 text-xs text-blue-300">
-                      Assessed
+                      {lang.exam.assessed}
                     </span>
                   )}
                 </div>
@@ -203,7 +196,7 @@ export default function AdminExamPage() {
                     onClick={() => verify(b)}
                     className="rounded border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:bg-gray-800"
                   >
-                    Verify
+                    {lang.exam.verify}
                   </button>
                 )}
               </li>
@@ -216,21 +209,21 @@ export default function AdminExamPage() {
 
   return (
     <div className="mx-auto mt-10 w-full max-w-4xl px-4 pb-16">
-      <h1 className="mb-6 text-2xl font-semibold text-white">Exam sessions</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-white">{lang.exam.title}</h1>
 
       <form
         onSubmit={createSession}
         className="mb-8 flex flex-col gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:flex-row sm:flex-wrap sm:items-end"
       >
         <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-gray-400">
-          Skill
+          {lang.skill}
           <select
             className={inputClass}
             value={form.skill}
             onChange={(e) => setForm({ ...form, skill: e.target.value })}
             required
           >
-            <option value="">Choose a skill</option>
+            <option value="">{lang.chooseSkill}</option>
             {skills.map((s) => (
               <option key={s.id} value={s.skill_name}>
                 {s.skill_name} ({s.category_name})
@@ -240,7 +233,7 @@ export default function AdminExamPage() {
         </label>
 
         <label className="flex min-w-40 flex-1 flex-col gap-1 text-sm text-gray-400">
-          Exam date
+          {lang.exam.examDate}
           <input
             type="date"
             min={todayString()}
@@ -252,14 +245,14 @@ export default function AdminExamPage() {
         </label>
 
         <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
-          Time
+          {lang.exam.time}
           <select
             className={inputClass}
             value={form.exam_time}
             onChange={(e) => setForm({ ...form, exam_time: e.target.value })}
             required
           >
-            <option value="">Select time</option>
+            <option value="">{lang.exam.selectTime}</option>
             {TIME_SLOTS.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -269,7 +262,7 @@ export default function AdminExamPage() {
         </label>
 
         <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
-          Total score
+          {lang.totalScore}
           <input
             type="number"
             min={1}
@@ -282,7 +275,7 @@ export default function AdminExamPage() {
         </label>
 
         <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
-          Pass percent
+          {lang.passPercent}
           <input
             type="number"
             min={1}
@@ -295,13 +288,13 @@ export default function AdminExamPage() {
         </label>
 
         <button className="rounded bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-500">
-          Create
+          {lang.create}
         </button>
       </form>
 
       {sessions.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
-          No exam sessions yet
+          {lang.exam.empty}
         </p>
       ) : (
         <>
@@ -309,7 +302,7 @@ export default function AdminExamPage() {
 
           {expiredSessions.length > 0 && (
             <>
-              <h2 className="mb-1 mt-8 text-sm font-medium text-gray-300">Expired sessions</h2>
+              <h2 className="mb-1 mt-8 text-sm font-medium text-gray-300">{lang.exam.expired}</h2>
 
               {expiredGroups.map(([day, list]) => (
                 <div key={day} className="mt-3">

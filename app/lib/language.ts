@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { ExamSession, SpecialStatus } from "@/app/lib/api";
 import type { SkillKey } from "@/app/lib/introduce";
 
 export type Lang = "en" | "th";
@@ -365,6 +366,243 @@ const headerTh: HeaderText = {
   logout: "ออกจากระบบ",
 };
 
+type AdminText = {
+  loading: string;
+  welcome: string;
+  refresh: string;
+  create: string;
+  creating: string;
+  skill: string;
+  chooseSkill: string;
+  totalScore: string;
+  passPercent: string;
+  passed: string;
+  notPassed: string;
+  category: {
+    title: string;
+    name: string;
+    empty: string;
+  };
+  skillPage: {
+    title: string;
+    noCategory: string;
+    goToCategory: string;
+    category: string;
+    chooseCategory: string;
+    name: string;
+    count: (count: number) => string;
+    skills: string;
+    empty: string;
+  };
+  assessment: {
+    title: string;
+    waiting: string;
+    waitingEmpty: string;
+    assessed: string;
+    assessedEmpty: string;
+    saveResult: string;
+    scoreInfo: (total: number, pass: number) => string;
+    scoreRange: (max: number) => string;
+    attempt: (round: number | null, score: number | null, total: number) => string;
+    saved: (round: number, score: number, total: number, passed: boolean) => string;
+  };
+  exam: {
+    title: string;
+    specialTitle: string;
+    examDate: string;
+    time: string;
+    selectTime: string;
+    dateTime: string;
+    chooseTime: string;
+    chooseSkillFirst: string;
+    empty: string;
+    specialEmpty: string;
+    noOptions: string;
+    expired: string;
+    scoreInfo: (total: number, percent: number, pass: number) => string;
+    bookings: (count: number) => string;
+    noBookings: string;
+    attended: string;
+    checkedIn: string;
+    notCheckedIn: string;
+    assessed: string;
+    verify: string;
+    status: Record<ExamSession["status"], string>;
+  };
+  requested: {
+    title: string;
+    subtitle: (waiting: number) => string;
+    empty: string;
+    category: string;
+    findCoach: string;
+    interested: (count: number) => string;
+    noInterest: string;
+    status: Record<SpecialStatus, string>;
+  };
+};
+
+const adminEn: AdminText = {
+  loading: "Loading...",
+  welcome: "Welcome admin",
+  refresh: "Refresh",
+  create: "Create",
+  creating: "Creating...",
+  skill: "Skill",
+  chooseSkill: "Choose a skill",
+  totalScore: "Total score",
+  passPercent: "Pass percent",
+  passed: "Passed",
+  notPassed: "Not passed",
+  category: {
+    title: "Category",
+    name: "Category name",
+    empty: "No categories yet",
+  },
+  skillPage: {
+    title: "Skill",
+    noCategory: "Create a category first.",
+    goToCategory: "Go to Category",
+    category: "Category",
+    chooseCategory: "Choose a category",
+    name: "Skill name",
+    count: (count) => `${count} skill${count === 1 ? "" : "s"}`,
+    skills: "Skills",
+    empty: "No skills yet",
+  },
+  assessment: {
+    title: "Assessment",
+    waiting: "Waiting for assessment",
+    waitingEmpty: "No coaches are waiting for a result",
+    assessed: "Assessed",
+    assessedEmpty: "No results saved yet",
+    saveResult: "Save result",
+    scoreInfo: (total, pass) => `total ${total}, pass at ${pass}`,
+    scoreRange: (max) => `Score must be a whole number from 0 to ${max}`,
+    attempt: (round, score, total) => `Attempt ${round} · ${score}/${total}`,
+    saved: (round, score, total, passed) =>
+      `Result saved: attempt ${round}, ${score}/${total} (${passed ? "pass" : "fail"})`,
+  },
+  exam: {
+    title: "Exam sessions",
+    specialTitle: "Special exam sessions",
+    examDate: "Exam date",
+    time: "Time",
+    selectTime: "Select time",
+    dateTime: "Date and time",
+    chooseTime: "Choose a time",
+    chooseSkillFirst: "Choose a skill first",
+    empty: "No exam sessions yet",
+    specialEmpty: "No special exam sessions yet",
+    noOptions: "No special skill has an interested coach yet. Start finding a coach on Requested skill first.",
+    expired: "Expired sessions",
+    scoreInfo: (total, percent, pass) => `Total score ${total} · pass ${percent}% (${pass})`,
+    bookings: (count) => `${count} booking${count === 1 ? "" : "s"}`,
+    noBookings: "No bookings",
+    attended: "Attended",
+    checkedIn: "Checked in",
+    notCheckedIn: "Not checked in",
+    assessed: "Assessed",
+    verify: "Verify",
+    status: { open: "open", closed: "closed", finished: "finished" },
+  },
+  requested: {
+    title: "Requested skills",
+    subtitle: (waiting) => `Skills learners asked for that are not in the list yet · ${waiting} waiting`,
+    empty: "No special skill requests yet",
+    category: "Category",
+    findCoach: "Find a coach",
+    interested: (count) => `Interested coaches (${count})`,
+    noInterest: "No coach has shown interest yet",
+    status: {
+      waiting: "waiting",
+      finding_coach: "Finding a coach",
+      approved: "approved",
+      rejected: "rejected",
+    },
+  },
+};
+
+const adminTh: AdminText = {
+  loading: "กำลังโหลด...",
+  welcome: "ยินดีต้อนรับผู้ดูแลระบบ",
+  refresh: "รีเฟรช",
+  create: "สร้าง",
+  creating: "กำลังสร้าง...",
+  skill: "ทักษะ",
+  chooseSkill: "เลือกทักษะ",
+  totalScore: "คะแนนเต็ม",
+  passPercent: "เปอร์เซ็นต์ผ่าน",
+  passed: "ผ่าน",
+  notPassed: "ไม่ผ่าน",
+  category: {
+    title: "หมวดหมู่",
+    name: "ชื่อหมวดหมู่",
+    empty: "ยังไม่มีหมวดหมู่",
+  },
+  skillPage: {
+    title: "ทักษะ",
+    noCategory: "กรุณาสร้างหมวดหมู่ก่อน",
+    goToCategory: "ไปที่หน้าหมวดหมู่",
+    category: "หมวดหมู่",
+    chooseCategory: "เลือกหมวดหมู่",
+    name: "ชื่อทักษะ",
+    count: (count) => `${count} ทักษะ`,
+    skills: "รายการทักษะ",
+    empty: "ยังไม่มีทักษะ",
+  },
+  assessment: {
+    title: "ผลสอบ",
+    waiting: "รอบันทึกผลสอบ",
+    waitingEmpty: "ไม่มีโค้ชที่รอผลสอบ",
+    assessed: "บันทึกผลแล้ว",
+    assessedEmpty: "ยังไม่มีผลสอบที่บันทึก",
+    saveResult: "บันทึกผล",
+    scoreInfo: (total, pass) => `คะแนนเต็ม ${total}, ผ่านที่ ${pass}`,
+    scoreRange: (max) => `คะแนนต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง ${max}`,
+    attempt: (round, score, total) => `ครั้งที่ ${round} · ${score}/${total}`,
+    saved: (round, score, total, passed) =>
+      `บันทึกผลแล้ว: ครั้งที่ ${round}, ${score}/${total} (${passed ? "ผ่าน" : "ไม่ผ่าน"})`,
+  },
+  exam: {
+    title: "รอบสอบ",
+    specialTitle: "รอบสอบพิเศษ",
+    examDate: "วันที่สอบ",
+    time: "เวลา",
+    selectTime: "เลือกเวลา",
+    dateTime: "วันและเวลา",
+    chooseTime: "เลือกเวลา",
+    chooseSkillFirst: "เลือกทักษะก่อน",
+    empty: "ยังไม่มีรอบสอบ",
+    specialEmpty: "ยังไม่มีรอบสอบพิเศษ",
+    noOptions: "ยังไม่มีทักษะพิเศษที่มีโค้ชสนใจ ให้กดค้นหาโค้ชในหน้าทักษะที่ถูกขอก่อน",
+    expired: "รอบสอบที่หมดเวลาแล้ว",
+    scoreInfo: (total, percent, pass) => `คะแนนเต็ม ${total} · ผ่าน ${percent}% (${pass})`,
+    bookings: (count) => `จอง ${count} คน`,
+    noBookings: "ยังไม่มีการจอง",
+    attended: "เข้าสอบแล้ว",
+    checkedIn: "เช็กอินแล้ว",
+    notCheckedIn: "ยังไม่เช็กอิน",
+    assessed: "บันทึกผลแล้ว",
+    verify: "ยืนยัน",
+    status: { open: "เปิด", closed: "ปิด", finished: "เสร็จสิ้น" },
+  },
+  requested: {
+    title: "ทักษะที่ถูกขอ",
+    subtitle: (waiting) => `ทักษะที่ผู้เรียนขอแต่ยังไม่มีในระบบ · รอ ${waiting} รายการ`,
+    empty: "ยังไม่มีคำขอทักษะพิเศษ",
+    category: "หมวดหมู่",
+    findCoach: "ค้นหาโค้ช",
+    interested: (count) => `โค้ชที่สนใจ (${count})`,
+    noInterest: "ยังไม่มีโค้ชที่สนใจ",
+    status: {
+      waiting: "รอดำเนินการ",
+      finding_coach: "กำลังหาโค้ช",
+      approved: "อนุมัติแล้ว",
+      rejected: "ปฏิเสธแล้ว",
+    },
+  },
+};
+
 export const languages = {
   home: { en: homeEn, th: homeTh },
   introduce: { en: introduceEn, th: introduceTh },
@@ -372,6 +610,7 @@ export const languages = {
   login: { en: loginEn, th: loginTh },
   profile: { en: profileEn, th: profileTh },
   header: { en: headerEn, th: headerTh },
+  admin: { en: adminEn, th: adminTh },
 };
 
 export function usePageLang<P extends keyof typeof languages>(page: P): (typeof languages)[P][Lang] {
