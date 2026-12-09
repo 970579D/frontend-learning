@@ -6,6 +6,7 @@ import Modal from "@/app/components/modal/page";
 import { imageUrl, ProfileData } from "@/app/lib/api";
 import type { Role } from "@/app/lib/auth";
 import { fileToAvatar, useAvatar } from "@/app/lib/avatar";
+import { usePageLang } from "@/app/lib/language";
 import { roleTheme } from "@/app/lib/theme";
 import { formatDateTime } from "@/app/lib/utils";
 
@@ -13,7 +14,6 @@ type NameForm = { firstname: string; lastname: string };
 type Field = "firstname" | "lastname";
 
 type ProfileProps = {
-  title: string;
   role: Role;
   profile: ProfileData | null;
   loading: boolean;
@@ -21,12 +21,12 @@ type ProfileProps = {
   onNameChange: (data: NameForm) => Promise<boolean>;
 };
 
-const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString() : "-");
 const MAX_SIZE = 5 * 1024 * 1024;
 const inputClass =
   "w-44 rounded border border-gray-700 bg-gray-800 p-1.5 text-right text-sm text-gray-100 outline-none focus:border-blue-500";
 
-export default function Profile({ title, role, profile, loading, onImageChange, onNameChange }: ProfileProps) {
+export default function Profile({ role, profile, loading, onImageChange, onNameChange }: ProfileProps) {
+  const lang = usePageLang("profile");
   const fileRef = useRef<HTMLInputElement>(null);
   const avatar = imageUrl(useAvatar(role, profile?.username));
   const theme = roleTheme[role];
@@ -40,13 +40,13 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
     e.target.value = "";
     if (!file || !profile) return;
 
-    if (!file.type.startsWith("image/")) return setError("Please choose an image file");
-    if (file.size > MAX_SIZE) return setError("Image must be smaller than 5 MB");
+    if (!file.type.startsWith("image/")) return setError(lang.chooseImage);
+    if (file.size > MAX_SIZE) return setError(lang.imageTooLarge);
 
     try {
       await onImageChange(await fileToAvatar(file));
     } catch {
-      setError("Could not save this image");
+      setError(lang.imageSaveFailed);
     }
   }
 
@@ -62,7 +62,7 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
 
     const next = value.trim();
     if (!next) {
-      setError("This field is required");
+      setError(lang.required);
       return;
     }
 
@@ -78,19 +78,19 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
   }
 
   if (loading) {
-    return <p className="mt-24 text-center text-gray-400">Loading profile...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
   if (!profile) {
-    return <p className="mt-24 text-center text-gray-400">No profile data</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.noData}</p>;
   }
 
   const rows: { label: string; value: string; field?: Field }[] = [
-    { label: "Username", value: profile.username },
-    { label: "First name", value: profile.firstname, field: "firstname" },
-    { label: "Last name", value: profile.lastname, field: "lastname" },
-    { label: "Phone", value: profile.phone || "-" },
-    { label: "Created", value: formatDateTime(profile.create_date) },
-    { label: "Last update", value: formatDateTime(profile.update_date) },
+    { label: lang.username, value: profile.username },
+    { label: lang.firstname, value: profile.firstname, field: "firstname" },
+    { label: lang.lastname, value: profile.lastname, field: "lastname" },
+    { label: lang.phone, value: profile.phone || "-" },
+    { label: lang.created, value: formatDateTime(profile.create_date) },
+    { label: lang.lastUpdate, value: formatDateTime(profile.update_date) },
   ];
 
   return (
@@ -111,8 +111,8 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            aria-label="Upload photo"
-            title="Upload photo"
+            aria-label={lang.uploadPhoto}
+            title={lang.uploadPhoto}
             className={`absolute bottom-0 right-0 rounded-full border-2 border-gray-900 p-2 text-white hover:brightness-110 ${theme.solid}`}
           >
             <Camera size={16} />
@@ -128,14 +128,14 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
             className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-400"
           >
             <Trash2 size={12} />
-            Remove photo
+            {lang.removePhoto}
           </button>
         )}
 
         <h1 className="text-2xl font-semibold text-white">
           {profile.firstname} {profile.lastname}
         </h1>
-        <p className="text-sm text-gray-400">{title}</p>
+        <p className="text-sm text-gray-400">{lang[`${role}Title`]}</p>
       </div>
 
       <dl className="mt-8 divide-y divide-gray-800">
@@ -147,8 +147,8 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
                 <button
                   type="button"
                   onClick={() => startEdit(field)}
-                  aria-label={`Edit ${label.toLowerCase()}`}
-                  title={`Edit ${label.toLowerCase()}`}
+                  aria-label={`${lang.edit} ${label}`}
+                  title={`${lang.edit} ${label}`}
                   className="rounded-full p-1 text-gray-500 hover:bg-gray-800 hover:text-white"
                 >
                   <Pencil size={13} />
@@ -172,7 +172,7 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
                     disabled={saving}
                     className="rounded bg-blue-600 px-3 py-1.5 text-xs text-white hover:bg-blue-500 disabled:opacity-50"
                   >
-                    {saving ? "..." : "Save"}
+                    {saving ? "..." : lang.save}
                   </button>
                   <button
                     type="button"
@@ -180,7 +180,7 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
                     onClick={() => setEditing(null)}
                     className="rounded border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800 disabled:opacity-50"
                   >
-                    Cancel
+                    {lang.cancel}
                   </button>
                 </form>
               ) : (
@@ -193,9 +193,9 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
 
       {profile.skills && (
         <div className="mt-6">
-          <h2 className="mb-2 text-sm text-gray-400">Skills</h2>
+          <h2 className="mb-2 text-sm text-gray-400">{lang.skills}</h2>
           {profile.skills.length === 0 ? (
-            <p className="text-sm text-gray-500">No skills yet</p>
+            <p className="text-sm text-gray-500">{lang.noSkills}</p>
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
                   return (
                     <span
                       key={s.skill_name}
-                      title={passed ? "Exam passed" : "Exam not passed yet"}
+                      title={passed ? lang.examPassed : lang.examNotPassed}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs ${passed
                         ? "bg-emerald-900/60 text-emerald-300 ring-1 ring-emerald-500/50"
                         : "bg-gray-800 text-gray-300"
@@ -218,10 +218,10 @@ export default function Profile({ title, role, profile, loading, onImageChange, 
               </div>
               <p className="mt-3 flex items-center gap-4 text-xs text-gray-500">
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" /> Passed
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" /> {lang.passed}
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-gray-500" />   passed yet
+                  <span className="h-2 w-2 rounded-full bg-gray-500" /> {lang.notPassed}
                 </span>
               </p>
             </>

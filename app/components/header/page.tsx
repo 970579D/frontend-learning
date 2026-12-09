@@ -28,6 +28,7 @@ import { roleTheme } from "@/app/lib/theme";
 import Modal from "@/app/components/modal/page";
 import { api, imageUrl } from "@/app/lib/api";
 import LanguageSwitch from "@/app/language_switch/page";
+import { usePageLang } from "@/app/lib/language";
 
 const itemClass = "flex items-center gap-2 px-4 py-2 text-sm text-gray-200 hover:bg-gray-800";
 
@@ -35,6 +36,7 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, ready, signOut } = useAuth();
+  const lang = usePageLang("header");
   const avatar = imageUrl(useAvatar(user?.role, user?.username));
   const theme = roleTheme[user?.role ?? "coach"];
   const [result, setResult] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -71,8 +73,8 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => router.back()}
-                aria-label="Go back"
-                title="Back"
+                aria-label={lang.back}
+                title={lang.back}
                 className="rounded-full p-2 text-gray-300 transition hover:bg-gray-800 hover:text-white"
               >
                 <ArrowLeft size={20} />
@@ -114,26 +116,26 @@ export default function Header() {
                   <div className="w-52 overflow-hidden rounded-xl border border-gray-800 bg-gray-900 py-1 shadow-lg shadow-black/50">
                     <Link href={homeOf(user.role)} className={itemClass}>
                       {user.role === "admin" ? <LayoutDashboard size={16} /> : <UserRound size={16} />}
-                      {user.role === "admin" ? "Dashboard" : "Profile"}
+                      {user.role === "admin" ? lang.dashboard : lang.profile}
                     </Link>
 
                     {user.role === "coach" && (
                       <>
                         <Link href="/coach_exam" className={itemClass}>
                           <CalendarCheck size={16} />
-                          Exams
+                          {lang.exams}
                         </Link>
                         <Link href="/coach_verification" className={itemClass}>
                           <ShieldCheck size={16} />
-                          Verification
+                          {lang.verification}
                         </Link>
                         <Link href="/coach_match" className={itemClass}>
                           <Users size={16} />
-                          Match
+                          {lang.match}
                         </Link>
                         <Link href="/coach_special_skill" className={itemClass}>
                           <Sparkles size={16} />
-                          Special skill
+                          {lang.specialSkill}
                         </Link>
                       </>
                     )}
@@ -142,11 +144,11 @@ export default function Header() {
                       <>
                         <Link href="/learner_skill" className={itemClass}>
                           <Search size={16} />
-                          Learn a skill
+                          {lang.learnSkill}
                         </Link>
                         <Link href="/learner_match" className={itemClass}>
                           <UserCheck size={16} />
-                          Match
+                          {lang.match}
                         </Link>
                       </>
                     )}
@@ -155,27 +157,27 @@ export default function Header() {
                       <>
                         <Link href="/admin_category" className={itemClass}>
                           <Layers size={16} />
-                          Category
+                          {lang.category}
                         </Link>
                         <Link href="/admin_skill" className={itemClass}>
                           <Award size={16} />
-                          Skill
+                          {lang.skill}
                         </Link>
                         <Link href="/admin_requested_skill" className={itemClass}>
                           <Lightbulb size={16} />
-                          Requested skill
+                          {lang.requestedSkill}
                         </Link>
                         <Link href="/admin_exam" className={itemClass}>
                           <CalendarClock size={16} />
-                          Exam session
+                          {lang.examSession}
                         </Link>
                         <Link href="/admin_special_exam" className={itemClass}>
                           <CalendarPlus size={16} />
-                          Special exam
+                          {lang.specialExam}
                         </Link>
                         <Link href="/admin_assessment" className={itemClass}>
                           <ClipboardCheck size={16} />
-                          Assessment
+                          {lang.assessment}
                         </Link>
                       </>
                     )}
@@ -186,7 +188,7 @@ export default function Header() {
                       className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-800"
                     >
                       <LogOut size={16} />
-                      Logout
+                      {lang.logout}
                     </button>
                   </div>
                 </div>

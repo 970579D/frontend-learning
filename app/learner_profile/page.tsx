@@ -76,7 +76,6 @@ export default function LearnerProfilePage() {
   return (
     <>
       <Profile
-        title="Learner"
         role="learner"
         profile={profile}
         loading={loading}

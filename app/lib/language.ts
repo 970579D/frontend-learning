@@ -188,6 +188,7 @@ const menuTh: MenuText = {
 type LoginText = {
   coachTitle: string;
   learnerTitle: string;
+  adminTitle: string;
   username: string;
   password: string;
   login: string;
@@ -200,6 +201,7 @@ type LoginText = {
 const loginEn: LoginText = {
   coachTitle: "Coach",
   learnerTitle: "Learner",
+  adminTitle: "Admin",
   username: "Username",
   password: "Password",
   login: "Login",
@@ -212,6 +214,7 @@ const loginEn: LoginText = {
 const loginTh: LoginText = {
   coachTitle: "โค้ช",
   learnerTitle: "ผู้เรียน",
+  adminTitle: "ผู้ดูแลระบบ",
   username: "ชื่อผู้ใช้",
   password: "รหัสผ่าน",
   login: "เข้าสู่ระบบ",
@@ -221,11 +224,154 @@ const loginTh: LoginText = {
   loading: "กำลังโหลด...",
 };
 
+type ProfileText = {
+  coachTitle: string;
+  learnerTitle: string;
+  adminTitle: string;
+  loading: string;
+  noData: string;
+  uploadPhoto: string;
+  removePhoto: string;
+  username: string;
+  firstname: string;
+  lastname: string;
+  phone: string;
+  created: string;
+  lastUpdate: string;
+  edit: string;
+  save: string;
+  cancel: string;
+  skills: string;
+  noSkills: string;
+  passed: string;
+  notPassed: string;
+  examPassed: string;
+  examNotPassed: string;
+  chooseImage: string;
+  imageTooLarge: string;
+  imageSaveFailed: string;
+  required: string;
+};
+
+const profileEn: ProfileText = {
+  coachTitle: "Coach",
+  learnerTitle: "Learner",
+  adminTitle: "Admin",
+  loading: "Loading profile...",
+  noData: "No profile data",
+  uploadPhoto: "Upload photo",
+  removePhoto: "Remove photo",
+  username: "Username",
+  firstname: "First name",
+  lastname: "Last name",
+  phone: "Phone",
+  created: "Created",
+  lastUpdate: "Last update",
+  edit: "Edit",
+  save: "Save",
+  cancel: "Cancel",
+  skills: "Skills",
+  noSkills: "No skills yet",
+  passed: "Passed",
+  notPassed: "Not passed yet",
+  examPassed: "Exam passed",
+  examNotPassed: "Exam not passed yet",
+  chooseImage: "Please choose an image file",
+  imageTooLarge: "Image must be smaller than 5 MB",
+  imageSaveFailed: "Could not save this image",
+  required: "This field is required",
+};
+
+const profileTh: ProfileText = {
+  coachTitle: "โค้ช",
+  learnerTitle: "ผู้เรียน",
+  adminTitle: "ผู้ดูแลระบบ",
+  loading: "กำลังโหลดโปรไฟล์...",
+  noData: "ไม่พบข้อมูลโปรไฟล์",
+  uploadPhoto: "อัปโหลดรูป",
+  removePhoto: "ลบรูป",
+  username: "ชื่อผู้ใช้",
+  firstname: "ชื่อ",
+  lastname: "นามสกุล",
+  phone: "เบอร์โทร",
+  created: "สร้างเมื่อ",
+  lastUpdate: "แก้ไขล่าสุด",
+  edit: "แก้ไข",
+  save: "บันทึก",
+  cancel: "ยกเลิก",
+  skills: "ทักษะ",
+  noSkills: "ยังไม่มีทักษะ",
+  passed: "สอบผ่าน",
+  notPassed: "ยังไม่ผ่าน",
+  examPassed: "สอบผ่านแล้ว",
+  examNotPassed: "ยังสอบไม่ผ่าน",
+  chooseImage: "กรุณาเลือกไฟล์รูปภาพ",
+  imageTooLarge: "รูปต้องมีขนาดไม่เกิน 5 MB",
+  imageSaveFailed: "บันทึกรูปนี้ไม่ได้",
+  required: "กรุณากรอกข้อมูลช่องนี้",
+};
+
+type HeaderText = {
+  back: string;
+  dashboard: string;
+  profile: string;
+  exams: string;
+  verification: string;
+  match: string;
+  specialSkill: string;
+  learnSkill: string;
+  category: string;
+  skill: string;
+  requestedSkill: string;
+  examSession: string;
+  specialExam: string;
+  assessment: string;
+  logout: string;
+};
+
+const headerEn: HeaderText = {
+  back: "Back",
+  dashboard: "Dashboard",
+  profile: "Profile",
+  exams: "Exams",
+  verification: "Verification",
+  match: "Match",
+  specialSkill: "Special skill",
+  learnSkill: "Learn a skill",
+  category: "Category",
+  skill: "Skill",
+  requestedSkill: "Requested skill",
+  examSession: "Exam session",
+  specialExam: "Special exam",
+  assessment: "Assessment",
+  logout: "Logout",
+};
+
+const headerTh: HeaderText = {
+  back: "ย้อนกลับ",
+  dashboard: "แดชบอร์ด",
+  profile: "โปรไฟล์",
+  exams: "การสอบ",
+  verification: "ผลการยืนยันทักษะ",
+  match: "จับคู่",
+  specialSkill: "ทักษะพิเศษ",
+  learnSkill: "เลือกทักษะที่จะเรียน",
+  category: "หมวดหมู่",
+  skill: "ทักษะ",
+  requestedSkill: "ทักษะที่ถูกขอ",
+  examSession: "รอบสอบ",
+  specialExam: "รอบสอบพิเศษ",
+  assessment: "ผลสอบ",
+  logout: "ออกจากระบบ",
+};
+
 export const languages = {
   home: { en: homeEn, th: homeTh },
   introduce: { en: introduceEn, th: introduceTh },
   menu: { en: menuEn, th: menuTh },
   login: { en: loginEn, th: loginTh },
+  profile: { en: profileEn, th: profileTh },
+  header: { en: headerEn, th: headerTh },
 };
 
 export function usePageLang<P extends keyof typeof languages>(page: P): (typeof languages)[P][Lang] {

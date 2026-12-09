@@ -76,7 +76,6 @@ export default function CoachProfilePage() {
   return (
     <>
       <Profile
-        title="Coach"
         role="coach"
         profile={profile}
         loading={loading}
