@@ -6,11 +6,13 @@ import Login from "@/app/components/login/page";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, isSuccess, LoginRequest } from "@/app/lib/api";
-import { useGuestOnly } from "../lib/guest";
+import { useGuestOnly } from "@/app/lib/guest";
+import { usePageLang } from "@/app/lib/language";
 
 export default function LearnerLoginPage() {
   const router = useRouter();
   const { signIn } = useAuth();
+  const lang = usePageLang("login");
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const blocked = useGuestOnly();
@@ -29,13 +31,13 @@ export default function LearnerLoginPage() {
   }
 
   if (blocked) {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
     <>
       <Login
-        title="Learner"
+        title={lang.learnerTitle}
         registerHref="/learner_requirement"
         onSubmit={handleLogin}
         loading={loading}

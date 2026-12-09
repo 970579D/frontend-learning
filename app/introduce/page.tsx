@@ -9,22 +9,22 @@ import { SKILLS, SkillKey } from "@/app/lib/introduce";
 import { usePageLang } from "@/app/lib/language";
 
 function IntroduceContent() {
-  const t = usePageLang("introduce");
+  const lang = usePageLang("introduce");
   const key = useSearchParams().get("skill") ?? "";
   const item = Object.prototype.hasOwnProperty.call(SKILLS, key) ? SKILLS[key as SkillKey] : undefined;
 
   if (!item) {
     return (
       <main className="mx-auto mt-24 max-w-md px-6 text-center">
-        <p className="text-gray-400">{t.notFound}</p>
+        <p className="text-gray-400">{lang.notFound}</p>
         <Link href="/" className="mt-4 inline-block text-blue-400 hover:underline">
-          {t.backHome}
+          {lang.backHome}
         </Link>
       </main>
     );
   }
 
-  const text = t.skills[item.key];
+  const text = lang.skills[item.key];
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-xl flex-col items-center justify-center gap-6 p-6 text-center">
@@ -47,7 +47,7 @@ function IntroduceContent() {
         href="/menu"
         className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-500"
       >
-        {t.getStarted}
+        {lang.getStarted}
         <ArrowRight size={18} />
       </Link>
     </main>
@@ -55,10 +55,10 @@ function IntroduceContent() {
 }
 
 export default function IntroducePage() {
-  const t = usePageLang("introduce");
+  const lang = usePageLang("introduce");
 
   return (
-    <Suspense fallback={<p className="mt-24 text-center text-gray-400">{t.loading}</p>}>
+    <Suspense fallback={<p className="mt-24 text-center text-gray-400">{lang.loading}</p>}>
       <IntroduceContent />
     </Suspense>
   );

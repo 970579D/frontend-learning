@@ -16,7 +16,7 @@ const items = Object.values(SKILLS);
 export default function HomePage() {
   const router = useRouter();
   const { user, ready } = useAuth();
-  const t = usePageLang("home");
+  const lang = usePageLang("home");
   const skillText = usePageLang("introduce").skills;
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function HomePage() {
   }, [ready, user, router]);
 
   if (!ready || user) {
-    return <p className="mt-24 text-center text-gray-400">{t.loading}</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
@@ -42,15 +42,15 @@ export default function HomePage() {
           />
         </div>
 
-        <h1 className="text-4xl font-bold text-white">{t.welcome}</h1>
+        <h1 className="text-4xl font-bold text-white">{lang.welcome}</h1>
 
-        <p className="max-w-3xl leading-relaxed text-gray-400">{t.description}</p>
+        <p className="max-w-3xl leading-relaxed text-gray-400">{lang.description}</p>
 
         <Link
           href="/menu"
           className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-500"
         >
-          {t.getStarted}
+          {lang.getStarted}
           <ArrowRight size={18} />
         </Link>
       </section>
@@ -63,7 +63,7 @@ export default function HomePage() {
               <Link
                 key={item.key}
                 href={`/introduce?skill=${item.key}`}
-                aria-label={`${t.learnAbout} ${title}`}
+                aria-label={`${lang.learnAbout} ${title}`}
                 className="group relative block aspect-video overflow-hidden rounded-2xl border border-gray-800"
               >
                 <Image

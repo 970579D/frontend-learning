@@ -83,113 +83,116 @@ export default function Header() {
               Learning App
             </Link>
           </div>
-          <LanguageSwitch />
 
-          {ready && user && (
-            <div className="group relative">
-              <button
-                type="button"
-                className="flex items-center gap-2 rounded-full border border-gray-700 bg-gray-900 py-1 pl-1 pr-3 text-sm text-gray-100 hover:border-gray-500"
-              >
-                <span
-                  className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full text-white ${theme.solid}`}
+          <div className="flex items-center gap-3">
+            <LanguageSwitch />
+
+            {ready && user && (
+              <div className="group relative">
+                <button
+                  type="button"
+                  className="flex items-center gap-2 rounded-full border border-gray-700 bg-gray-900 py-1 pl-1 pr-3 text-sm text-gray-100 hover:border-gray-500"
                 >
-                  {avatar ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={avatar} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <UserRound size={16} />
-                  )}
-                </span>
-                {user.username}
-                <ChevronDown
-                  size={14}
-                  className="text-gray-400 transition group-hover:rotate-180 group-focus-within:rotate-180"
-                />
-              </button>
-
-              <div className="invisible absolute right-0 top-full z-50 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                <div className="w-52 overflow-hidden rounded-xl border border-gray-800 bg-gray-900 py-1 shadow-lg shadow-black/50">
-                  <Link href={homeOf(user.role)} className={itemClass}>
-                    {user.role === "admin" ? <LayoutDashboard size={16} /> : <UserRound size={16} />}
-                    {user.role === "admin" ? "Dashboard" : "Profile"}
-                  </Link>
-
-                  {user.role === "coach" && (
-                    <>
-                      <Link href="/coach_exam" className={itemClass}>
-                        <CalendarCheck size={16} />
-                        Exams
-                      </Link>
-                      <Link href="/coach_verification" className={itemClass}>
-                        <ShieldCheck size={16} />
-                        Verification
-                      </Link>
-                      <Link href="/coach_match" className={itemClass}>
-                        <Users size={16} />
-                        Match
-                      </Link>
-                      <Link href="/coach_special_skill" className={itemClass}>
-                        <Sparkles size={16} />
-                        Special skill
-                      </Link>
-                    </>
-                  )}
-
-                  {user.role === "learner" && (
-                    <>
-                      <Link href="/learner_skill" className={itemClass}>
-                        <Search size={16} />
-                        Learn a skill
-                      </Link>
-                      <Link href="/learner_match" className={itemClass}>
-                        <UserCheck size={16} />
-                        Match
-                      </Link>
-                    </>
-                  )}
-
-                  {user.role === "admin" && (
-                    <>
-                      <Link href="/admin_category" className={itemClass}>
-                        <Layers size={16} />
-                        Category
-                      </Link>
-                      <Link href="/admin_skill" className={itemClass}>
-                        <Award size={16} />
-                        Skill
-                      </Link>
-                      <Link href="/admin_requested_skill" className={itemClass}>
-                        <Lightbulb size={16} />
-                        Requested skill
-                      </Link>
-                      <Link href="/admin_exam" className={itemClass}>
-                        <CalendarClock size={16} />
-                        Exam session
-                      </Link>
-                      <Link href="/admin_special_exam" className={itemClass}>
-                        <CalendarPlus size={16} />
-                        Special exam
-                      </Link>
-                      <Link href="/admin_assessment" className={itemClass}>
-                        <ClipboardCheck size={16} />
-                        Assessment
-                      </Link>
-                    </>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-800"
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full text-white ${theme.solid}`}
                   >
-                    <LogOut size={16} />
-                    Logout
-                  </button>
+                    {avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={avatar} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <UserRound size={16} />
+                    )}
+                  </span>
+                  {user.username}
+                  <ChevronDown
+                    size={14}
+                    className="text-gray-400 transition group-hover:rotate-180 group-focus-within:rotate-180"
+                  />
+                </button>
+
+                <div className="invisible absolute right-0 top-full z-50 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div className="w-52 overflow-hidden rounded-xl border border-gray-800 bg-gray-900 py-1 shadow-lg shadow-black/50">
+                    <Link href={homeOf(user.role)} className={itemClass}>
+                      {user.role === "admin" ? <LayoutDashboard size={16} /> : <UserRound size={16} />}
+                      {user.role === "admin" ? "Dashboard" : "Profile"}
+                    </Link>
+
+                    {user.role === "coach" && (
+                      <>
+                        <Link href="/coach_exam" className={itemClass}>
+                          <CalendarCheck size={16} />
+                          Exams
+                        </Link>
+                        <Link href="/coach_verification" className={itemClass}>
+                          <ShieldCheck size={16} />
+                          Verification
+                        </Link>
+                        <Link href="/coach_match" className={itemClass}>
+                          <Users size={16} />
+                          Match
+                        </Link>
+                        <Link href="/coach_special_skill" className={itemClass}>
+                          <Sparkles size={16} />
+                          Special skill
+                        </Link>
+                      </>
+                    )}
+
+                    {user.role === "learner" && (
+                      <>
+                        <Link href="/learner_skill" className={itemClass}>
+                          <Search size={16} />
+                          Learn a skill
+                        </Link>
+                        <Link href="/learner_match" className={itemClass}>
+                          <UserCheck size={16} />
+                          Match
+                        </Link>
+                      </>
+                    )}
+
+                    {user.role === "admin" && (
+                      <>
+                        <Link href="/admin_category" className={itemClass}>
+                          <Layers size={16} />
+                          Category
+                        </Link>
+                        <Link href="/admin_skill" className={itemClass}>
+                          <Award size={16} />
+                          Skill
+                        </Link>
+                        <Link href="/admin_requested_skill" className={itemClass}>
+                          <Lightbulb size={16} />
+                          Requested skill
+                        </Link>
+                        <Link href="/admin_exam" className={itemClass}>
+                          <CalendarClock size={16} />
+                          Exam session
+                        </Link>
+                        <Link href="/admin_special_exam" className={itemClass}>
+                          <CalendarPlus size={16} />
+                          Special exam
+                        </Link>
+                        <Link href="/admin_assessment" className={itemClass}>
+                          <ClipboardCheck size={16} />
+                          Assessment
+                        </Link>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-400 hover:bg-gray-800"
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 

@@ -5,46 +5,45 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GraduationCap, UserRoundCog } from "lucide-react";
 import { useAuth } from "@/app/lib/auth";
+import { usePageLang } from "@/app/lib/language";
 
 const menus = [
   {
+    key: "coach",
     href: "/coach_login",
-    title: "Coach",
-    desc: "Manage your skills and learners",
     Icon: UserRoundCog,
     color: "from-blue-500 to-indigo-600",
   },
   {
+    key: "learner",
     href: "/learner_login",
-    title: "Learner",
-    desc: "Learn new skills with a coach",
     Icon: GraduationCap,
     color: "from-emerald-500 to-teal-600",
   },
-];
+] as const;
 
 export default function MenuPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const lang = usePageLang("menu");
 
-  // already logged in: go to the profile page of that role
   useEffect(() => {
     if (ready && user) router.replace(`/${user.role}_profile`);
   }, [ready, user, router]);
 
   if (!ready || user) {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
   }
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-4xl flex-col items-center justify-center gap-10 p-6">
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-white">Choose your role</h1>
-        <p className="mt-2 text-gray-400">Choose how you want to continue</p>
+        <h1 className="text-4xl font-bold text-white">{lang.title}</h1>
+        <p className="mt-2 text-gray-400">{lang.subtitle}</p>
       </div>
 
       <div className="grid w-full gap-6 sm:grid-cols-2">
-        {menus.map(({ href, title, desc, Icon, color }) => (
+        {menus.map(({ key, href, Icon, color }) => (
           <Link
             key={href}
             href={href}
@@ -53,8 +52,8 @@ export default function MenuPage() {
             <div className={`rounded-full bg-gradient-to-br ${color} p-6 text-white transition group-hover:scale-110`}>
               <Icon size={56} strokeWidth={1.5} />
             </div>
-            <h2 className="text-2xl font-semibold text-white">{title}</h2>
-            <p className="text-sm text-gray-400">{desc}</p>
+            <h2 className="text-2xl font-semibold text-white">{lang[key].title}</h2>
+            <p className="text-sm text-gray-400">{lang[key].description}</p>
           </Link>
         ))}
       </div>

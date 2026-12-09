@@ -161,9 +161,71 @@ const introduceTh: IntroduceText = {
   },
 };
 
+type MenuText = {
+  title: string;
+  subtitle: string;
+  loading: string;
+  coach: { title: string; description: string };
+  learner: { title: string; description: string };
+};
+
+const menuEn: MenuText = {
+  title: "Choose your role",
+  subtitle: "Choose how you want to continue",
+  loading: "Loading...",
+  coach: { title: "Coach", description: "Manage your skills and learners" },
+  learner: { title: "Learner", description: "Learn new skills with a coach" },
+};
+
+const menuTh: MenuText = {
+  title: "เลือกบทบาทของคุณ",
+  subtitle: "เลือกว่าคุณต้องการใช้งานแบบไหน",
+  loading: "กำลังโหลด...",
+  coach: { title: "โค้ช", description: "จัดการทักษะและผู้เรียนของคุณ" },
+  learner: { title: "ผู้เรียน", description: "เรียนทักษะใหม่กับโค้ช" },
+};
+
+type LoginText = {
+  coachTitle: string;
+  learnerTitle: string;
+  username: string;
+  password: string;
+  login: string;
+  signingIn: string;
+  noAccount: string;
+  register: string;
+  loading: string;
+};
+
+const loginEn: LoginText = {
+  coachTitle: "Coach",
+  learnerTitle: "Learner",
+  username: "Username",
+  password: "Password",
+  login: "Login",
+  signingIn: "Signing in...",
+  noAccount: "No account yet?",
+  register: "Register",
+  loading: "Loading...",
+};
+
+const loginTh: LoginText = {
+  coachTitle: "โค้ช",
+  learnerTitle: "ผู้เรียน",
+  username: "ชื่อผู้ใช้",
+  password: "รหัสผ่าน",
+  login: "เข้าสู่ระบบ",
+  signingIn: "กำลังเข้าสู่ระบบ...",
+  noAccount: "ยังไม่มีบัญชี?",
+  register: "สมัครสมาชิก",
+  loading: "กำลังโหลด...",
+};
+
 export const languages = {
   home: { en: homeEn, th: homeTh },
   introduce: { en: introduceEn, th: introduceTh },
+  menu: { en: menuEn, th: menuTh },
+  login: { en: loginEn, th: loginTh },
 };
 
 export function usePageLang<P extends keyof typeof languages>(page: P): (typeof languages)[P][Lang] {
