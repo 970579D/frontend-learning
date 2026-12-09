@@ -5,38 +5,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { useAuth } from "@/app/lib/auth";
+import { useAuth, homeOf } from "@/app/lib/auth";
+import { SKILLS } from "@/app/lib/introduce";
+import { usePageLang } from "@/app/lib/language";
 
-// put these files in  public/images/
 const imagePath = { src: "/images/0.jpg", alt: "Learning App" };
 
-const images = [
-  { src: "/images/1.jpg", alt: "Coach teaching a class" },
-  { src: "/images/2.jpg", alt: "Learner studying online" },
-  { src: "/images/3.jpg", alt: "Group workshop" },
-  { src: "/images/4.jpg", alt: "One-on-one coaching" },
-  { src: "/images/5.jpg", alt: "Practicing a new skill" },
-  { src: "/images/6.jpg", alt: "Celebrating progress" },
-];
+const items = Object.values(SKILLS);
 
 export default function HomePage() {
   const router = useRouter();
   const { user, ready } = useAuth();
+  const t = usePageLang("home");
+  const skillText = usePageLang("introduce").skills;
 
-  // already logged in: go to the profile page of that role
   useEffect(() => {
-    if (ready && user) router.replace(`/${user.role}_profile`);
+    if (ready && user) router.replace(homeOf(user.role));
   }, [ready, user, router]);
 
   if (!ready || user) {
-    return <p className="mt-24 text-center text-gray-400">Loading...</p>;
+    return <p className="mt-24 text-center text-gray-400">{t.loading}</p>;
   }
 
   return (
     <main>
-      {/* zone 1: large image, welcome message, button */}
       <section className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-5xl flex-col items-center justify-center gap-8 p-6 text-center">
-        {/* large image before the welcome message */}
         <div className="relative mx-auto aspect-[21/9] w-full max-w-3xl overflow-hidden rounded-2xl border border-gray-800">
           <Image
             src={imagePath.src}
@@ -49,45 +42,45 @@ export default function HomePage() {
           />
         </div>
 
-        <h1 className="text-4xl font-bold text-white">Welcome to Learning App</h1>
+        <h1 className="text-4xl font-bold text-white">{t.welcome}</h1>
 
-        <p className="max-w-3xl leading-relaxed text-gray-400">
-          Learning App connects people who want to learn with coaches who love to teach.
-          Coaches share their skills and manage their profile, while learners browse
-          skills, follow their progress and grow step by step. Create an account in
-          a minute and start learning at your own pace.
-        </p>
+        <p className="max-w-3xl leading-relaxed text-gray-400">{t.description}</p>
 
         <Link
           href="/menu"
           className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-500"
         >
-          Get started
+          {t.getStarted}
           <ArrowRight size={18} />
         </Link>
       </section>
 
-      {/* zone 2: image grid, visible after scrolling */}
-      {images.length > 0 && (
-        <section className="mx-auto max-w-5xl px-6 pb-16 pt-8">
-          <div className="grid w-full grid-cols-3 gap-3">
-            {images.map(({ src, alt }) => (
-              <div
-                key={src}
-                className="relative aspect-video overflow-hidden rounded-2xl border border-gray-800"
+      <section className="mx-auto max-w-5xl px-6 pb-16 pt-8">
+        <div className="grid w-full grid-cols-3 gap-3">
+          {items.map((item) => {
+            const title = skillText[item.key].title;
+            return (
+              <Link
+                key={item.key}
+                href={`/introduce?skill=${item.key}`}
+                aria-label={`${t.learnAbout} ${title}`}
+                className="group relative block aspect-video overflow-hidden rounded-2xl border border-gray-800"
               >
                 <Image
-                  src={src}
-                  alt={alt}
+                  src={item.image}
+                  alt=""
                   fill
                   sizes="(min-width: 1024px) 320px, 33vw"
-                  className="object-cover"
+                  className="object-cover transition duration-300 group-hover:scale-105"
                 />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 text-left text-xs font-medium text-white">
+                  {title}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </main>
   );
 }

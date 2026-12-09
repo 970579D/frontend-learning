@@ -27,6 +27,7 @@ import { useAvatar } from "@/app/lib/avatar";
 import { roleTheme } from "@/app/lib/theme";
 import Modal from "@/app/components/modal/page";
 import { api, imageUrl } from "@/app/lib/api";
+import LanguageSwitch from "@/app/language_switch/page";
 
 const itemClass = "flex items-center gap-2 px-4 py-2 text-sm text-gray-200 hover:bg-gray-800";
 
@@ -82,6 +83,7 @@ export default function Header() {
               Learning App
             </Link>
           </div>
+          <LanguageSwitch />
 
           {ready && user && (
             <div className="group relative">
