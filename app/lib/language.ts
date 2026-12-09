@@ -80,7 +80,7 @@ const homeEn: HomeText = {
 const homeTh: HomeText = {
   welcome: "ยินดีต้อนรับสู่ Learning App",
   description:
-    "Learning App เชื่อมคนที่อยากเรียนรู้กับโค้ชที่รักการสอน โค้ชแบ่งปันทักษะและจัดการโปรไฟล์ของตนเอง ส่วนผู้เรียนเลือกดูทักษะ ติดตามความก้าวหน้า และเติบโตไปทีละขั้น สมัครบัญชีได้ในไม่กี่นาที แล้วเริ่มเรียนตามจังหวะของคุณ",
+    "Learning App เชื่อมคนที่อยากเรียนรู้กับผู้สอนที่รักการสอน ผู้สอนแบ่งปันทักษะและจัดการโปรไฟล์ของตนเอง ส่วนผู้เรียนเลือกดูทักษะ ติดตามความก้าวหน้า และเติบโตไปทีละขั้น สมัครบัญชีได้ในไม่กี่นาที แล้วเริ่มเรียนตามจังหวะของคุณ",
   getStarted: "เริ่มต้นใช้งาน",
   loading: "กำลังโหลด...",
   learnAbout: "เรียนรู้เกี่ยวกับ",
@@ -134,7 +134,7 @@ const introduceTh: IntroduceText = {
     programmingAndIT: {
       title: "การเขียนโปรแกรม / ไอที",
       description:
-        "เรียนการเขียนโปรแกรม การพัฒนาเว็บ และวิศวกรรมซอฟต์แวร์จากโค้ชที่มีประสบการณ์ ทำความรู้จักภาษายอดนิยมอย่าง JavaScript, Python, Java และ TypeScript สร้างเว็บไซต์ แอปพลิเคชันมือถือ และโปรเจกต์ที่ใช้งานได้จริง พัฒนาทักษะการแก้ปัญหาและการคิดเชิงตรรกะ รวมถึงความรู้ด้านวิทยาศาสตร์ข้อมูล ปัญญาประดิษฐ์ ความปลอดภัยไซเบอร์ และสายไอทีอื่น ๆ",
+        "เรียนการเขียนโปรแกรม การพัฒนาเว็บ และวิศวกรรมซอฟต์แวร์จากผู้สอนที่มีประสบการณ์ ทำความรู้จักภาษายอดนิยมอย่าง JavaScript, Python, Java และ TypeScript สร้างเว็บไซต์ แอปพลิเคชันมือถือ และโปรเจกต์ที่ใช้งานได้จริง พัฒนาทักษะการแก้ปัญหาและการคิดเชิงตรรกะ รวมถึงความรู้ด้านวิทยาศาสตร์ข้อมูล ปัญญาประดิษฐ์ ความปลอดภัยไซเบอร์ และสายไอทีอื่น ๆ",
     },
     language: {
       title: "ภาษา",
@@ -142,7 +142,7 @@ const introduceTh: IntroduceText = {
         "พัฒนาทักษะการสื่อสารด้วยการเรียนภาษาใหม่กับผู้สอนที่มีประสบการณ์ ฝึกพูด ฟัง อ่าน และเขียนตามจังหวะของคุณ เพิ่มคลังคำศัพท์และสร้างความมั่นใจในการสนทนาประจำวัน เรียนไวยากรณ์ การออกเสียง และสำนวนที่ใช้ได้จริง เตรียมสอบวัดระดับภาษา เรียนต่อต่างประเทศ เดินทางท่องเที่ยว หรือหางานด้านอาชีพ",
     },
     socialCommerce: {
-      title: "โซเชียลคอมเมิร์ซ",
+      title: "ระบบหลังบ้านการค้าขายออนไลน์",
       description:
         "เรียนรู้การใช้โซเชียลมีเดียและแพลตฟอร์มอีคอมเมิร์ซเพื่อสร้างและขยายธุรกิจ ค้นพบกลยุทธ์การตลาดบน Facebook, Instagram, TikTok และแพลตฟอร์มอื่น สร้างเนื้อหาที่ดึงดูดลูกค้าและเพิ่มการรับรู้แบรนด์ เข้าใจการขายออนไลน์ การมีส่วนร่วมกับลูกค้า และโฆษณาดิจิทัล พัฒนาทักษะที่เปลี่ยนผู้ติดตามให้เป็นลูกค้าประจำ",
     },
@@ -154,7 +154,7 @@ const introduceTh: IntroduceText = {
     "sat-act": {
       title: "SAT/ACT",
       description:
-        "เตรียมสอบ SAT หรือ ACT กับโค้ชติวสอบที่ให้คำแนะนำเฉพาะตัว เรียนกลยุทธ์ที่ได้ผลสำหรับการอ่าน การเขียน คณิตศาสตร์ และการให้เหตุผลเชิงวิเคราะห์ ฝึกข้อสอบรูปแบบเดียวกับของจริงและจับเวลาทำข้อสอบจำลอง ค้นหาจุดแข็งและจุดอ่อนเพื่อวางแผนการอ่านที่โฟกัส เพิ่มความมั่นใจในการสอบและมุ่งสู่คะแนนเป้าหมายสำหรับการสมัครเข้ามหาวิทยาลัย",
+        "เตรียมสอบ SAT หรือ ACT กับผู้สอนติวสอบที่ให้คำแนะนำเฉพาะตัว เรียนกลยุทธ์ที่ได้ผลสำหรับการอ่าน การเขียน คณิตศาสตร์ และการให้เหตุผลเชิงวิเคราะห์ ฝึกข้อสอบรูปแบบเดียวกับของจริงและจับเวลาทำข้อสอบจำลอง ค้นหาจุดแข็งและจุดอ่อนเพื่อวางแผนการอ่านที่โฟกัส เพิ่มความมั่นใจในการสอบและมุ่งสู่คะแนนเป้าหมายสำหรับการสมัครเข้ามหาวิทยาลัย",
     },
     futureSkill: {
       title: "ทักษะแห่งอนาคต",
@@ -184,8 +184,8 @@ const menuTh: MenuText = {
   title: "เลือกบทบาทของคุณ",
   subtitle: "เลือกว่าคุณต้องการใช้งานแบบไหน",
   loading: "กำลังโหลด...",
-  coach: { title: "โค้ช", description: "จัดการทักษะและผู้เรียนของคุณ" },
-  learner: { title: "ผู้เรียน", description: "เรียนทักษะใหม่กับโค้ช" },
+  coach: { title: "ผู้สอน", description: "จัดการทักษะและผู้เรียนของคุณ" },
+  learner: { title: "ผู้เรียน", description: "เรียนทักษะใหม่กับผู้สอน" },
 };
 
 type LoginText = {
@@ -215,7 +215,7 @@ const loginEn: LoginText = {
 };
 
 const loginTh: LoginText = {
-  coachTitle: "โค้ช",
+  coachTitle: "ผู้สอน",
   learnerTitle: "ผู้เรียน",
   adminTitle: "ผู้ดูแลระบบ",
   username: "ชื่อผู้ใช้",
@@ -286,7 +286,7 @@ const profileEn: ProfileText = {
 };
 
 const profileTh: ProfileText = {
-  coachTitle: "โค้ช",
+  coachTitle: "ผู้สอน",
   learnerTitle: "ผู้เรียน",
   adminTitle: "ผู้ดูแลระบบ",
   loading: "กำลังโหลดโปรไฟล์...",
@@ -361,7 +361,7 @@ const headerTh: HeaderText = {
   learnSkill: "เลือกทักษะที่จะเรียน",
   category: "หมวดหมู่",
   skill: "ทักษะ",
-  requestedSkill: "ทักษะที่ถูกขอ",
+  requestedSkill: "ทักษะที่หาผู้สอน",
   examSession: "รอบสอบ",
   specialExam: "รอบสอบพิเศษ",
   assessment: "ผลสอบ",
@@ -555,7 +555,7 @@ const adminTh: AdminText = {
   assessment: {
     title: "ผลสอบ",
     waiting: "รอบันทึกผลสอบ",
-    waitingEmpty: "ไม่มีโค้ชที่รอผลสอบ",
+    waitingEmpty: "ไม่มีผู้สอนที่รอผลสอบ",
     assessed: "บันทึกผลแล้ว",
     assessedEmpty: "ยังไม่มีผลสอบที่บันทึก",
     saveResult: "บันทึกผล",
@@ -576,7 +576,7 @@ const adminTh: AdminText = {
     chooseSkillFirst: "เลือกทักษะก่อน",
     empty: "ยังไม่มีรอบสอบ",
     specialEmpty: "ยังไม่มีรอบสอบพิเศษ",
-    noOptions: "ยังไม่มีทักษะพิเศษที่มีโค้ชสนใจ ให้กดค้นหาโค้ชในหน้าทักษะที่ถูกขอก่อน",
+    noOptions: "ยังไม่มีทักษะพิเศษที่มีผู้สอนสนใจ ให้กดค้นหาผู้สอนในหน้าทักษะที่หาผู้สอนก่อน",
     expired: "รอบสอบที่หมดเวลาแล้ว",
     scoreInfo: (total, percent, pass) => `คะแนนเต็ม ${total} · ผ่าน ${percent}% (${pass})`,
     bookings: (count) => `จอง ${count} คน`,
@@ -589,16 +589,16 @@ const adminTh: AdminText = {
     status: { open: "เปิด", closed: "ปิด", finished: "เสร็จสิ้น" },
   },
   requested: {
-    title: "ทักษะที่ถูกขอ",
+    title: "ทักษะที่หาผู้สอน",
     subtitle: (waiting) => `ทักษะที่ผู้เรียนขอแต่ยังไม่มีในระบบ · รอ ${waiting} รายการ`,
     empty: "ยังไม่มีคำขอทักษะพิเศษ",
     category: "หมวดหมู่",
-    findCoach: "ค้นหาโค้ช",
-    interested: (count) => `โค้ชที่สนใจ (${count})`,
-    noInterest: "ยังไม่มีโค้ชที่สนใจ",
+    findCoach: "ค้นหาผู้สอน",
+    interested: (count) => `ผู้สอนที่สนใจ (${count})`,
+    noInterest: "ยังไม่มีผู้สอนที่สนใจ",
     status: {
       waiting: "รอดำเนินการ",
-      finding_coach: "กำลังหาโค้ช",
+      finding_coach: "กำลังหาผู้สอน",
       approved: "อนุมัติแล้ว",
       rejected: "ปฏิเสธแล้ว",
     },
@@ -642,7 +642,7 @@ const registerEn: RegisterText = {
 };
 
 const registerTh: RegisterText = {
-  coachTitle: "สมัครเป็นโค้ช",
+  coachTitle: "สมัครเป็นผู้สอน",
   learnerTitle: "สมัครเป็นผู้เรียน",
   firstname: "ชื่อ",
   lastname: "นามสกุล",
@@ -932,8 +932,8 @@ const coachTh: CoachText = {
   },
   match: {
     title: "จับคู่",
-    subtitle: "ผู้เรียนที่กำลังหาโค้ชในทักษะของคุณ",
-    empty: "ยังไม่มีผู้เรียนที่หาโค้ชในทักษะของคุณ",
+    subtitle: "ผู้เรียนที่กำลังหาผู้สอนในทักษะของคุณ",
+    empty: "ยังไม่มีผู้เรียนที่หาผู้สอนในทักษะของคุณ",
     requested: (date) => `ขอเมื่อ ${date}`,
     noRequirement: "ผู้เรียนคนนี้ยังไม่ได้ตอบคำถามความต้องการ",
     fields: {
@@ -950,9 +950,9 @@ const coachTh: CoachText = {
   special: {
     title: "ทักษะพิเศษ",
     subtitle: "ทักษะที่ผู้เรียนขอเข้ามา เข้าร่วมรอบสอบที่มีอยู่แล้ว หรือเลือกวันและเวลาที่คุณสะดวก",
-    empty: "ตอนนี้ยังไม่มีทักษะพิเศษที่กำลังหาโค้ช",
-    finding: "กำลังหาโค้ช",
-    requested: (date, count) => `ขอเมื่อ ${date} · โค้ชสนใจ ${count} คน`,
+    empty: "ตอนนี้ยังไม่มีทักษะพิเศษที่กำลังหาผู้สอน",
+    finding: "กำลังหาผู้สอน",
+    requested: (date, count) => `ขอเมื่อ ${date} · ผู้สอนสนใจ ${count} คน`,
     scheduled: "รอบสอบของทักษะนี้",
     noScheduled: "ยังไม่มีรอบสอบของทักษะนี้",
     joinExam: "เข้าร่วมสอบ",
@@ -1315,28 +1315,28 @@ const learnerTh: LearnerText = {
   refresh: "รีเฟรช",
   skill: {
     title: "เลือกทักษะที่จะเรียน",
-    subtitle: "เลือกทักษะที่คุณอยากเรียน โค้ชที่สอบผ่านทักษะนั้นจะแสดงในหน้าจับคู่",
+    subtitle: "เลือกทักษะที่คุณอยากเรียน ผู้สอนที่สอบผ่านทักษะนั้นจะแสดงในหน้าจับคู่",
     empty: "ยังไม่มีทักษะ",
     alreadyRequested: "ขอเรียนแล้ว",
-    requestCoach: "ขอโค้ชสำหรับทักษะนี้",
+    requestCoach: "ขอผู้สอนสำหรับทักษะนี้",
     cantFind: "ไม่พบทักษะที่อยากเรียน? คุณขอทักษะพิเศษได้",
     requestSpecial: "ขอทักษะพิเศษ",
     specialUnavailable: "ยังขอทักษะพิเศษไม่ได้ เพราะผู้ดูแลระบบยังไม่ได้เพิ่มหมวดหมู่",
     myRequests: "คำขอของฉัน",
-    viewMatching: "ดูโค้ชที่ตรงกัน →",
+    viewMatching: "ดูผู้สอนที่ตรงกัน →",
     noRequests: "คุณยังไม่ได้ขอเรียนทักษะใด",
     requested: "ขอแล้ว",
     mySpecial: "คำขอทักษะพิเศษของฉัน",
     specialStatus: {
       waiting: "รอผู้ดูแลระบบ",
-      finding_coach: "กำลังหาโค้ช",
+      finding_coach: "กำลังหาผู้สอน",
       approved: "อนุมัติแล้ว",
       rejected: "ปฏิเสธแล้ว",
     },
     confirmTitle: (skill) => `เรียน ${skill}?`,
-    confirmMessage: "คุณต้องการเรียนทักษะนี้ใช่ไหม? โค้ชที่ตรงกันจะแสดงในหน้าจับคู่",
-    confirmLabel: "ใช่ ขอโค้ช",
-    descriptionPlaceholder: "บอกโค้ชว่าคุณอยากเรียนอะไร (ไม่บังคับ)",
+    confirmMessage: "คุณต้องการเรียนทักษะนี้ใช่ไหม? ผู้สอนที่ตรงกันจะแสดงในหน้าจับคู่",
+    confirmLabel: "ใช่ ขอผู้สอน",
+    descriptionPlaceholder: "บอกผู้สอนว่าคุณอยากเรียนอะไร (ไม่บังคับ)",
   },
   specialRequest: {
     title: "ขอทักษะพิเศษ",
@@ -1353,19 +1353,206 @@ const learnerTh: LearnerText = {
   },
   match: {
     title: "จับคู่",
-    subtitle: "โค้ชที่สอบผ่านทักษะที่คุณขอเรียน",
-    empty: "ยังไม่มีข้อมูล เลือกทักษะที่อยากเรียน หรือรอจนกว่าจะมีโค้ชสอบผ่านทักษะที่คุณขอ",
+    subtitle: "ผู้สอนที่สอบผ่านทักษะที่คุณขอเรียน",
+    empty: "ยังไม่มีข้อมูล เลือกทักษะที่อยากเรียน หรือรอจนกว่าจะมีผู้สอนสอบผ่านทักษะที่คุณขอ",
     chooseSkill: "เลือกทักษะ",
     requested: (date, special) => `${special ? "ทักษะพิเศษ · " : ""}ขอเมื่อ ${date}`,
     learningFor: (text) => `เป้าหมาย: ${text}`,
-    noCoach: "ยังไม่มีโค้ชที่สอบผ่านทักษะนี้ ลองกลับมาดูใหม่ภายหลัง",
+    noCoach: "ยังไม่มีผู้สอนที่สอบผ่านทักษะนี้ ลองกลับมาดูใหม่ภายหลัง",
     course: "คอร์ส",
     cost: "ค่าสอน",
     costValue: (cost) => `${cost} บาทต่อชั่วโมง`,
     place: "สถานที่",
     mode: "รูปแบบ",
-    noDetail: "โค้ชคนนี้ยังไม่ได้เพิ่มรายละเอียด",
+    noDetail: "ผู้สอนคนนี้ยังไม่ได้เพิ่มรายละเอียด",
   },
+};
+
+export type MessageParams = { min?: number; max?: number };
+type MessageValue = string | ((p: MessageParams) => string);
+
+const messageEn = {
+  ok: "OK",
+  network_error: "Cannot reach the server",
+  request_failed: "Request failed",
+  validation_error: "Some information is not valid",
+  user_exists: "User already exists",
+  user_created: "User created successfully",
+  user_not_found: "User does not exist",
+  coach_not_found: "Coach does not exist",
+  learner_not_found: "Learner does not exist",
+  names_required: "First name and last name are required",
+  names_too_long: (p) => `Names must be ${p.max} characters or fewer`,
+  phone_invalid: (p) => `Phone number must be ${p.min} to ${p.max} digits`,
+  name_updated: "Name updated successfully",
+  name_update_failed: "Could not update name",
+  image_updated: "Image updated successfully",
+  image_removed: "Image removed",
+  image_save_failed: "Could not save image",
+  image_too_large: (p) => `Image must be smaller than ${p.max} MB`,
+  image_invalid: "File is not a valid image",
+  about_required: "About coach is required",
+  about_too_long: (p) => `About coach must be ${p.max} characters or fewer`,
+  course_required: "Course description is required",
+  course_too_long: (p) => `Course description must be ${p.max} characters or fewer`,
+  cost_out_of_range: (p) => `Cost must be between 0 and ${p.max}`,
+  login_success: "Login success",
+  login_exists: "Login already exists",
+  login_invalid: "User does not exist or password does not match",
+  logout_success: "Logout success",
+  logout_failed: "Logout error",
+  session_not_found: "Login session does not exist",
+  category_required: "Category name is required",
+  category_exists: "Category already exists",
+  category_created: "Category created successfully",
+  category_not_found: "Category does not exist",
+  skill_exists: "Skill already exists",
+  skill_created: "Skill created successfully",
+  skill_not_found: "Skill does not exist",
+  skill_name_required: "Skill name is required",
+  skill_name_too_long: (p) => `Skill name must be ${p.max} characters or fewer`,
+  exam_created: "Exam session created successfully",
+  special_exam_created: "Special exam session created successfully",
+  exam_not_found: "Exam session does not exist",
+  exam_time_past: "Exam time must be in the future",
+  exam_time_range: "Exam time must be between 08:00 and 21:00",
+  exam_time_step: "Exam time must be on a 15-minute step (00, 15, 30, 45)",
+  exam_not_open: "This exam session is not open for booking",
+  exam_finished: "This exam session is finished",
+  status_updated: "Status updated successfully",
+  booking_created: "Booking created successfully",
+  booking_not_found: "Booking does not exist",
+  already_booked: "You have already booked this session",
+  already_passed: "You have already passed this skill",
+  checkin_too_early: "Check-in opens 30 minutes before the exam",
+  already_checked_in: "You have already checked in",
+  checked_in: "Checked in, wait for the admin to verify you",
+  coach_not_checked_in: "This coach has not checked in yet",
+  coach_not_verified: "This coach is not verified for this exam",
+  verification_updated: "Verification updated successfully",
+  verification_locked: "The result is already saved, verification cannot be removed",
+  result_exists: "The result for this booking is already saved",
+  score_too_high: (p) => `Score cannot be more than ${p.max}`,
+  result_saved: "Result saved successfully",
+  skill_requested: "Requested, waiting for coach response",
+  already_requested: "You have already requested this skill",
+  special_requested: "Requested, waiting for admin",
+  special_waiting_exists: "You already have a waiting request for this skill",
+  description_too_long: (p) => `Description must be ${p.max} characters or fewer`,
+  request_not_found: "Request does not exist",
+  request_not_waiting: "Only a waiting request can start finding a coach",
+  finding_coach: "Finding a coach",
+  request_not_finding: "This request is not looking for a coach",
+  interest_saved: "Interest saved",
+  already_interested: "You have already shown interest in this request",
+  datetime_invalid: "Date or time is not valid",
+  datetime_past: "Date and time must be in the future",
+  time_slot_invalid: "Time must be between 08:00 and 21:00 in 15-minute steps",
+  coach_not_matched: "This coach does not match your requests",
+  skill_not_passed: "You have not passed this skill yet",
+} satisfies Record<string, MessageValue>;
+
+export type MessageCode = keyof typeof messageEn;
+
+type MessageText = Record<MessageCode, MessageValue>;
+
+const PARAM_PATTERN = /_(min|max)_(-?\d+(?:\.\d+)?)/g;
+
+export function parseMessageCode(code: string): { base: string; params: MessageParams } {
+  const params: MessageParams = {};
+  for (const [, key, value] of code.matchAll(PARAM_PATTERN)) {
+    params[key as keyof MessageParams] = Number(value);
+  }
+  return { base: code.replace(PARAM_PATTERN, ""), params };
+}
+
+export function messageText(texts: MessageText, code: string | null | undefined, fallback: string): string {
+  if (!code) return fallback;
+  const { base, params } = parseMessageCode(code);
+  const value = texts[base as MessageCode];
+  if (value === undefined) return fallback;
+  return typeof value === "function" ? value(params) : value;
+}
+
+const messageTh: MessageText = {
+  ok: "สำเร็จ",
+  network_error: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้",
+  request_failed: "ทำรายการไม่สำเร็จ",
+  validation_error: "ข้อมูลบางอย่างไม่ถูกต้อง",
+  user_exists: "ชื่อผู้ใช้นี้มีอยู่แล้ว",
+  user_created: "สร้างบัญชีสำเร็จ",
+  user_not_found: "ไม่พบผู้ใช้",
+  coach_not_found: "ไม่พบผู้สอน",
+  learner_not_found: "ไม่พบผู้เรียน",
+  names_required: "กรุณากรอกชื่อและนามสกุล",
+  names_too_long: (p) => `ชื่อและนามสกุลต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  phone_invalid: (p) => `เบอร์โทรต้องมี ${p.min} ถึง ${p.max} หลัก`,
+  name_updated: "แก้ไขชื่อสำเร็จ",
+  name_update_failed: "แก้ไขชื่อไม่สำเร็จ",
+  image_updated: "อัปเดตรูปสำเร็จ",
+  image_removed: "ลบรูปแล้ว",
+  image_save_failed: "บันทึกรูปไม่สำเร็จ",
+  image_too_large: (p) => `รูปต้องมีขนาดไม่เกิน ${p.max} MB`,
+  image_invalid: "ไฟล์นี้ไม่ใช่รูปภาพ",
+  about_required: "กรุณาแนะนำตัว",
+  about_too_long: (p) => `คำแนะนำตัวต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  course_required: "กรุณาอธิบายคอร์สที่จะสอน",
+  course_too_long: (p) => `รายละเอียดคอร์สต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  cost_out_of_range: (p) => `ค่าสอนต้องอยู่ระหว่าง 0 ถึง ${p.max}`,
+  login_success: "เข้าสู่ระบบสำเร็จ",
+  login_exists: "บัญชีนี้เข้าสู่ระบบอยู่แล้ว",
+  login_invalid: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
+  logout_success: "ออกจากระบบสำเร็จ",
+  logout_failed: "ออกจากระบบไม่สำเร็จ",
+  session_not_found: "ไม่พบการเข้าสู่ระบบนี้",
+  category_required: "กรุณากรอกชื่อหมวดหมู่",
+  category_exists: "มีหมวดหมู่นี้อยู่แล้ว",
+  category_created: "สร้างหมวดหมู่สำเร็จ",
+  category_not_found: "ไม่พบหมวดหมู่",
+  skill_exists: "มีทักษะนี้อยู่แล้ว",
+  skill_created: "สร้างทักษะสำเร็จ",
+  skill_not_found: "ไม่พบทักษะ",
+  skill_name_required: "กรุณากรอกชื่อทักษะ",
+  skill_name_too_long: (p) => `ชื่อทักษะต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  exam_created: "สร้างรอบสอบสำเร็จ",
+  special_exam_created: "สร้างรอบสอบพิเศษสำเร็จ",
+  exam_not_found: "ไม่พบรอบสอบ",
+  exam_time_past: "เวลาสอบต้องเป็นเวลาในอนาคต",
+  exam_time_range: "เวลาสอบต้องอยู่ระหว่าง 08:00 ถึง 21:00",
+  exam_time_step: "เวลาสอบต้องเป็นนาทีที่ 00, 15, 30 หรือ 45",
+  exam_not_open: "รอบสอบนี้ยังไม่เปิดให้จอง",
+  exam_finished: "รอบสอบนี้สิ้นสุดแล้ว",
+  status_updated: "อัปเดตสถานะสำเร็จ",
+  booking_created: "จองรอบสอบสำเร็จ",
+  booking_not_found: "ไม่พบการจอง",
+  already_booked: "คุณจองรอบสอบนี้แล้ว",
+  already_passed: "คุณสอบผ่านทักษะนี้แล้ว",
+  checkin_too_early: "เช็กอินได้ก่อนเวลาสอบ 30 นาที",
+  already_checked_in: "คุณเช็กอินแล้ว",
+  checked_in: "เช็กอินแล้ว รอผู้ดูแลระบบยืนยัน",
+  coach_not_checked_in: "ผู้สอนคนนี้ยังไม่ได้เช็กอิน",
+  coach_not_verified: "ผู้สอนคนนี้ยังไม่ได้รับการยืนยันเข้าสอบ",
+  verification_updated: "อัปเดตการยืนยันสำเร็จ",
+  verification_locked: "บันทึกผลสอบแล้ว ยกเลิกการยืนยันไม่ได้",
+  result_exists: "บันทึกผลสอบของการจองนี้แล้ว",
+  score_too_high: (p) => `คะแนนต้องไม่เกิน ${p.max}`,
+  result_saved: "บันทึกผลสอบสำเร็จ",
+  skill_requested: "ส่งคำขอแล้ว รอผู้สอนที่ตรงกัน",
+  already_requested: "คุณขอเรียนทักษะนี้แล้ว",
+  special_requested: "ส่งคำขอแล้ว รอผู้ดูแลระบบตรวจสอบ",
+  special_waiting_exists: "คุณมีคำขอทักษะนี้ที่รอดำเนินการอยู่แล้ว",
+  description_too_long: (p) => `รายละเอียดต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  request_not_found: "ไม่พบคำขอ",
+  request_not_waiting: "เริ่มหาผู้สอนได้เฉพาะคำขอที่รอดำเนินการ",
+  finding_coach: "เริ่มหาผู้สอนแล้ว",
+  request_not_finding: "คำขอนี้ไม่ได้กำลังหาผู้สอน",
+  interest_saved: "บันทึกความสนใจแล้ว",
+  already_interested: "คุณแสดงความสนใจคำขอนี้แล้ว",
+  datetime_invalid: "วันหรือเวลาไม่ถูกต้อง",
+  datetime_past: "วันและเวลาต้องเป็นเวลาในอนาคต",
+  time_slot_invalid: "เวลาต้องอยู่ระหว่าง 08:00 ถึง 21:00 ทุก 15 นาที",
+  coach_not_matched: "ผู้สอนคนนี้ไม่ตรงกับคำขอของคุณ",
+  skill_not_passed: "คุณยังสอบไม่ผ่านทักษะนี้",
 };
 
 export const languages = {
@@ -1385,6 +1572,7 @@ export const languages = {
   select: { en: selectEn, th: selectTh },
   confirm: { en: confirmEn, th: confirmTh },
   learner: { en: learnerEn, th: learnerTh },
+  messages: { en: messageEn as MessageText, th: messageTh },
 };
 
 export function usePageLang<P extends keyof typeof languages>(page: P): (typeof languages)[P][Lang] {

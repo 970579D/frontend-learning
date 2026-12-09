@@ -22,11 +22,14 @@ type ProfileProps = {
 };
 
 const MAX_SIZE = 5 * 1024 * 1024;
+const NAME_INVALID = /[^A-Za-z\u0E01-\u0E3A\u0E40-\u0E4E]/g;
+const NAME_VALID = /^[A-Za-z\u0E01-\u0E3A\u0E40-\u0E4E]+$/;
 const inputClass =
   "w-44 rounded border border-gray-700 bg-gray-800 p-1.5 text-right text-sm text-gray-100 outline-none focus:border-blue-500";
 
 export default function Profile({ role, profile, loading, onImageChange, onNameChange }: ProfileProps) {
   const lang = usePageLang("profile");
+  const nameHint = usePageLang("register").nameHint;
   const fileRef = useRef<HTMLInputElement>(null);
   const avatar = imageUrl(useAvatar(role, profile?.username));
   const theme = roleTheme[role];
@@ -63,6 +66,11 @@ export default function Profile({ role, profile, loading, onImageChange, onNameC
     const next = value.trim();
     if (!next) {
       setError(lang.required);
+      return;
+    }
+
+    if (!NAME_VALID.test(next)) {
+      setError(nameHint);
       return;
     }
 
@@ -161,9 +169,11 @@ export default function Profile({ role, profile, loading, onImageChange, onNameC
                 <form onSubmit={handleSave} className="flex items-center justify-end gap-2">
                   <input
                     className={inputClass}
+                    pattern="[A-Za-z\u0E01-\u0E3A\u0E40-\u0E4E]+"
+                    title={nameHint}
                     value={value}
                     maxLength={50}
-                    onChange={(e) => setValue(e.target.value)}
+                    onChange={(e) => setValue(e.target.value.replace(NAME_INVALID, ""))}
                     autoFocus
                     required
                   />
