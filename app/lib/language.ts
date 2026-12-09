@@ -383,6 +383,7 @@ type AdminText = {
   category: {
     title: string;
     name: string;
+    nameTh: string;
     empty: string;
   };
   skillPage: {
@@ -392,6 +393,7 @@ type AdminText = {
     category: string;
     chooseCategory: string;
     name: string;
+    nameTh: string;
     count: (count: number) => string;
     skills: string;
     empty: string;
@@ -457,7 +459,8 @@ const adminEn: AdminText = {
   notPassed: "Not passed",
   category: {
     title: "Category",
-    name: "Category name",
+    name: "Category name (English)",
+    nameTh: "Category name (Thai)",
     empty: "No categories yet",
   },
   skillPage: {
@@ -466,7 +469,8 @@ const adminEn: AdminText = {
     goToCategory: "Go to Category",
     category: "Category",
     chooseCategory: "Choose a category",
-    name: "Skill name",
+    name: "Skill name (English)",
+    nameTh: "Skill name (Thai)",
     count: (count) => `${count} skill${count === 1 ? "" : "s"}`,
     skills: "Skills",
     empty: "No skills yet",
@@ -538,7 +542,8 @@ const adminTh: AdminText = {
   notPassed: "ไม่ผ่าน",
   category: {
     title: "หมวดหมู่",
-    name: "ชื่อหมวดหมู่",
+    name: "ชื่อหมวดหมู่ (ภาษาอังกฤษ)",
+    nameTh: "ชื่อหมวดหมู่ (ภาษาไทย)",
     empty: "ยังไม่มีหมวดหมู่",
   },
   skillPage: {
@@ -547,7 +552,8 @@ const adminTh: AdminText = {
     goToCategory: "ไปที่หน้าหมวดหมู่",
     category: "หมวดหมู่",
     chooseCategory: "เลือกหมวดหมู่",
-    name: "ชื่อทักษะ",
+    name: "ชื่อทักษะ (ภาษาอังกฤษ)",
+    nameTh: "ชื่อทักษะ (ภาษาไทย)",
     count: (count) => `${count} ทักษะ`,
     skills: "รายการทักษะ",
     empty: "ยังไม่มีทักษะ",
@@ -1404,9 +1410,15 @@ const messageEn = {
   session_not_found: "Login session does not exist",
   category_required: "Category name is required",
   category_exists: "Category already exists",
+  category_th_required: "Thai category name is required",
+  category_th_too_long: (p) => `Thai category name must be ${p.max} characters or fewer`,
+  category_th_exists: "Thai category name already exists",
   category_created: "Category created successfully",
   category_not_found: "Category does not exist",
   skill_exists: "Skill already exists",
+  skill_th_required: "Thai skill name is required",
+  skill_th_too_long: (p) => `Thai skill name must be ${p.max} characters or fewer`,
+  skill_th_exists: "Thai skill name already exists",
   skill_created: "Skill created successfully",
   skill_not_found: "Skill does not exist",
   skill_name_required: "Skill name is required",
@@ -1507,9 +1519,15 @@ const messageTh: MessageText = {
   session_not_found: "ไม่พบการเข้าสู่ระบบนี้",
   category_required: "กรุณากรอกชื่อหมวดหมู่",
   category_exists: "มีหมวดหมู่นี้อยู่แล้ว",
+  category_th_required: "กรุณากรอกชื่อหมวดหมู่ภาษาไทย",
+  category_th_too_long: (p) => `ชื่อหมวดหมู่ภาษาไทยต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  category_th_exists: "มีชื่อหมวดหมู่ภาษาไทยนี้อยู่แล้ว",
   category_created: "สร้างหมวดหมู่สำเร็จ",
   category_not_found: "ไม่พบหมวดหมู่",
   skill_exists: "มีทักษะนี้อยู่แล้ว",
+  skill_th_required: "กรุณากรอกชื่อทักษะภาษาไทย",
+  skill_th_too_long: (p) => `ชื่อทักษะภาษาไทยต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
+  skill_th_exists: "มีชื่อทักษะภาษาไทยนี้อยู่แล้ว",
   skill_created: "สร้างทักษะสำเร็จ",
   skill_not_found: "ไม่พบทักษะ",
   skill_name_required: "กรุณากรอกชื่อทักษะ",

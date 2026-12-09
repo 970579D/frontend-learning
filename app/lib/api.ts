@@ -69,12 +69,14 @@ export type AssessmentData = {
 export type CategoryData = {
   id: number;
   category_name: string;
+  category_name_th: string | null;
   create_date: string;
 };
 
 export type SkillData = {
   id: number;
   skill_name: string;
+  skill_name_th: string | null;
   category_name: string;
   create_date: string;
 };
@@ -92,6 +94,7 @@ export type ExamAssessment = {
   booking_uuid: string;
   username: string;
   skill: string;
+  skill_th: string | null;
   exam_time: string;
   total_score: number;
   pass_score: number;
@@ -210,6 +213,8 @@ export type InterestedCoach = {
 };
 
 export type AdminSpecialRequest = SpecialRequest & {
+  skill_name_th: string | null;
+  category_th: string | null;
   username: string;
   firstname: string;
   lastname: string;
@@ -221,6 +226,7 @@ export type ExamSession = {
   uuid: string;
   exam_time: string;
   skill: string;
+  skill_th: string | null;
   session_type: "normal" | "special";
   total_score: number;
   pass_percent: number;
@@ -238,6 +244,7 @@ export type SpecialTimeOption = {
 
 export type SpecialSkillOption = {
   skill: string;
+  skill_th: string | null;
   times: SpecialTimeOption[];
 };
 
@@ -360,11 +367,11 @@ export const api = {
   get_coach_assessment: (username: string) =>
     request<AssessmentData[]>(`/coach/assessment/${enc(username)}`, { method: "GET" }),
   catalog_categories: () => request<CategoryData[]>("/skill/category"),
-  catalog_create_category: (category_name: string) =>
-    request<CategoryData>("/skill/category", json("POST", { category_name })),
+  catalog_create_category: (category_name: string, category_name_th: string) =>
+    request<CategoryData>("/skill/category", json("POST", { category_name, category_name_th })),
   catalog_skills: () => request<SkillData[]>("/skill"),
-  catalog_create_skill: (skill_name: string, category_name: string) =>
-    request<SkillData>("/skill", json("POST", { skill_name, category_name })),
+  catalog_create_skill: (skill_name: string, skill_name_th: string, category_name: string) =>
+    request<SkillData>("/skill", json("POST", { skill_name, skill_name_th, category_name })),
   exam_create_session: (body: { skill: string; exam_time: string; total_score: number; pass_percent: number }) =>
     request<ExamSession>("/exam/session", json("POST", body)),
   exam_sessions: (type: "normal" | "special" = "normal") =>

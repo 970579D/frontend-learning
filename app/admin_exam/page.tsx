@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SkillData } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDate, formatDateTime, TIME_SLOTS, todayString } from "@/app/lib/utils";
 
 const inputClass =
@@ -27,8 +27,11 @@ export default function AdminExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const { lang: current } = useLanguage();
   const [sessions, setSessions] = useState<ExamSession[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
+  const skillLabel = (name: string) =>
+    current === "th" ? skills.find((s) => s.skill_name === name)?.skill_name_th ?? name : name;
   const [form, setForm] = useState({
     skill: "",
     exam_date: "",
@@ -129,7 +132,7 @@ export default function AdminExamPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">{s.skill}</h2>
+            <h2 className="text-lg font-semibold text-white">{current === "th" && s.skill_th ? s.skill_th : s.skill}</h2>
             <p className="text-sm text-gray-400">{formatDateTime(s.exam_time)}</p>
             <p className="text-xs text-gray-500">
               {lang.exam.scoreInfo(s.total_score, s.pass_percent, s.pass_score)}
@@ -226,7 +229,7 @@ export default function AdminExamPage() {
             <option value="">{lang.chooseSkill}</option>
             {skills.map((s) => (
               <option key={s.id} value={s.skill_name}>
-                {s.skill_name} ({s.category_name})
+                {skillLabel(s.skill_name)} ({s.category_name})
               </option>
             ))}
           </select>

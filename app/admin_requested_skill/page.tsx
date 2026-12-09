@@ -8,7 +8,7 @@ import { useAuth } from "@/app/lib/auth";
 import { roleTheme } from "@/app/lib/theme";
 import { formatDateTime, formatDayString } from "@/app/lib/utils";
 import { AdminSpecialRequest, api, imageUrl, isSuccess, SpecialStatus } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
@@ -23,6 +23,8 @@ export default function AdminRequestedSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [items, setItems] = useState<AdminSpecialRequest[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [tick, setTick] = useState(0);
@@ -35,6 +37,7 @@ export default function AdminRequestedSkillPage() {
     }
 
     let cancelled = false;
+
 
     api.special_all().then((res) => {
       if (cancelled) return;
@@ -96,8 +99,8 @@ export default function AdminRequestedSkillPage() {
               <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
-                    <p className="text-sm text-gray-400">{lang.requested.category}: {r.category}</p>
+                    <h2 className="text-lg font-semibold text-white">{show(r.skill_name, r.skill_name_th)}</h2>
+                    <p className="text-sm text-gray-400">{lang.requested.category}: {show(r.category, r.category_th)}</p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs ${statusCls[r.status]}`}>
                     {lang.requested.status[r.status]}

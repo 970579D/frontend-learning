@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SpecialSkillOption } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 const inputClass =
@@ -27,6 +27,8 @@ export default function AdminSpecialExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [sessions, setSessions] = useState<ExamSession[]>([]);
   const [options, setOptions] = useState<SpecialSkillOption[]>([]);
   const [form, setForm] = useState({ skill: "", exam_time: "", total_score: "100", pass_percent: "50" });
@@ -125,7 +127,7 @@ export default function AdminSpecialExamPage() {
               <option value="">{lang.chooseSkill}</option>
               {options.map((o) => (
                 <option key={o.skill} value={o.skill}>
-                  {o.skill}
+                  {show(o.skill, o.skill_th)}
                 </option>
               ))}
             </select>
@@ -195,7 +197,7 @@ export default function AdminSpecialExamPage() {
               <div key={s.uuid} className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-white">{s.skill}</h2>
+                    <h2 className="text-lg font-semibold text-white">{show(s.skill, s.skill_th)}</h2>
                     <p className="text-sm text-red-100/80">{formatDateTime(s.exam_time)}</p>
                     <p className="text-xs text-red-200/60">
                       {lang.exam.scoreInfo(s.total_score, s.pass_percent, s.pass_score)}

@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, CategoryData, isSuccess, SkillData } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDate } from "@/app/lib/utils";
 
 const inputClass =
@@ -19,9 +19,11 @@ export default function AdminSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
-  const [form, setForm] = useState({ skill_name: "", category_name: "" });
+  const [form, setForm] = useState({ skill_name: "", skill_name_th: "", category_name: "" });
   const [openNames, setOpenNames] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -41,7 +43,7 @@ export default function AdminSkillPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const res = await api.catalog_create_skill(form.skill_name, form.category_name);
+    const res = await api.catalog_create_skill(form.skill_name, form.skill_name_th, form.category_name);
     setLoading(false);
 
     if (!isSuccess(res)) {
@@ -51,7 +53,7 @@ export default function AdminSkillPage() {
 
     setNotice({ type: "success", message: res.message });
     setOpenNames((names) => (names.includes(form.category_name) ? names : [...names, form.category_name]));
-    setForm({ ...form, skill_name: "" });
+    setForm({ ...form, skill_name: "", skill_name_th: "" });
     const list = await api.catalog_skills();
     if (isSuccess(list)) setSkills(list.data ?? []);
   }
@@ -93,7 +95,7 @@ export default function AdminSkillPage() {
               <option value="">{lang.skillPage.chooseCategory}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.category_name}>
-                  {c.category_name}
+                  {show(c.category_name, c.category_name_th)}
                 </option>
               ))}
             </select>
@@ -106,6 +108,17 @@ export default function AdminSkillPage() {
               value={form.skill_name}
               maxLength={100}
               onChange={(e) => setForm({ ...form, skill_name: e.target.value })}
+              required
+            />
+          </label>
+
+          <label className="flex flex-1 flex-col gap-1 text-sm text-gray-400">
+            {lang.skillPage.nameTh}
+            <input
+              className={inputClass}
+              value={form.skill_name_th}
+              maxLength={100}
+              onChange={(e) => setForm({ ...form, skill_name_th: e.target.value })}
               required
             />
           </label>
@@ -128,7 +141,7 @@ export default function AdminSkillPage() {
             return (
               <div key={c.id} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-white">{c.category_name}</h2>
+                  <h2 className="text-lg font-semibold text-white">{show(c.category_name, c.category_name_th)}</h2>
                   <span className="rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-300">
                     {lang.skillPage.count(group.length)}
                   </span>
@@ -153,7 +166,7 @@ export default function AdminSkillPage() {
                         title={formatDate(s.create_date)}
                         className="rounded-full bg-gray-800/60 px-4 py-1.5 text-sm text-gray-400"
                       >
-                        {s.skill_name}
+                        {show(s.skill_name, s.skill_name_th)}
                       </span>
                     ))}
                   </div>

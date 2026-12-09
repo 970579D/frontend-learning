@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ExamAssessment, isSuccess } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -14,6 +14,8 @@ export default function AdminAssessmentPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const { lang: current } = useLanguage();
+  const skillLabel = (i: ExamAssessment) => (current === "th" && i.skill_th ? i.skill_th : i.skill);
   const [items, setItems] = useState<ExamAssessment[]>([]);
   const [scores, setScores] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<Notice>(null);
@@ -90,7 +92,7 @@ export default function AdminAssessmentPage() {
               <div>
                 <p className="font-semibold text-white">{i.username}</p>
                 <p className="text-sm text-gray-400">
-                  {i.skill} · {formatDateTime(i.exam_time)} · {lang.assessment.scoreInfo(i.total_score, i.pass_score)}
+                  {skillLabel(i)} · {formatDateTime(i.exam_time)} · {lang.assessment.scoreInfo(i.total_score, i.pass_score)}
                 </p>
               </div>
 
@@ -132,7 +134,7 @@ export default function AdminAssessmentPage() {
               <div>
                 <p className="font-semibold text-white">{i.username}</p>
                 <p className="text-sm text-gray-400">
-                  {i.skill} · {formatDateTime(i.exam_time)}
+                  {skillLabel(i)} · {formatDateTime(i.exam_time)}
                 </p>
               </div>
 
