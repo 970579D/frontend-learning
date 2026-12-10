@@ -12,7 +12,7 @@ import { roleTheme } from "@/app/lib/theme";
 import {
   api, CategoryData, isSuccess, LearnerRequest, SkillData, SpecialRequest,
 } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -28,6 +28,7 @@ export default function LearnerSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("learner");
+  const { lang: current } = useLanguage();
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
   const [requests, setRequests] = useState<LearnerRequest[]>([]);
@@ -103,6 +104,10 @@ export default function LearnerSkillPage() {
   }
 
   const requested = new Set(requests.map((r) => r.skill));
+  const skillTh = new Map(skills.map((s) => [s.skill_name, s.skill_name_th]));
+  const categoryTh = new Map(categories.map((c) => [c.category_name, c.category_name_th]));
+  const skillLabel = (name: string) => (current === "th" ? skillTh.get(name) || name : name);
+  const categoryLabel = (name: string) => (current === "th" ? categoryTh.get(name) || name : name);
 
   const groups = categories
     .map((c) => ({ category: c, items: skills.filter((s) => s.category_name === c.category_name) }))
@@ -124,7 +129,7 @@ export default function LearnerSkillPage() {
           ) : (
             groups.map(({ category, items }) => (
               <div key={category.id} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
-                <h2 className="text-lg font-semibold text-white">{category.category_name}</h2>
+                <h2 className="text-lg font-semibold text-white">{categoryLabel(category.category_name)}</h2>
                 <div className="mt-4 flex flex-wrap gap-2 px-1">
                   {items.map((s) => {
                     const done = requested.has(s.skill_name);
@@ -142,7 +147,7 @@ export default function LearnerSkillPage() {
                         }`}
                       >
                         {done && <Check size={14} />}
-                        {s.skill_name}
+                        {skillLabel(s.skill_name)}
                       </button>
                     );
                   })}
@@ -195,7 +200,7 @@ export default function LearnerSkillPage() {
                 {requests.map((r) => (
                   <li key={r.uuid} className="py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-medium text-gray-100">{r.skill}</p>
+                      <p className="font-medium text-gray-100">{skillLabel(r.skill)}</p>
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/50 px-3 py-1 text-xs text-amber-300">
                         <Clock size={12} />
                         {lang.skill.requested}
@@ -216,13 +221,13 @@ export default function LearnerSkillPage() {
                 {special.map((s) => (
                   <li key={s.uuid} className="py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-medium text-gray-100">{s.skill_name}</p>
+                      <p className="font-medium text-gray-100">{skillLabel(s.skill_name)}</p>
                       <span className={`rounded-full px-3 py-1 text-xs ${specialCls[s.status]}`}>
                         {lang.skill.specialStatus[s.status]}
                       </span>
                     </div>
                     <p className="text-xs text-gray-500">
-                      {s.category} · {formatDateTime(s.create_date)}
+                      {categoryLabel(s.category)} · {formatDateTime(s.create_date)}
                     </p>
                     {s.description && <p className="mt-2 text-sm text-gray-400">{s.description}</p>}
                   </li>
@@ -235,7 +240,7 @@ export default function LearnerSkillPage() {
 
       <ConfirmModal
         open={!!target}
-        title={lang.skill.confirmTitle(target ?? "")}
+        title={lang.skill.confirmTitle(target ? skillLabel(target) : "")}
         message={lang.skill.confirmMessage}
         confirmLabel={lang.skill.confirmLabel}
         loading={sending}
@@ -254,7 +259,7 @@ export default function LearnerSkillPage() {
 
       <SpecialRequestModal
         open={specialOpen}
-        categories={categories.map((c) => c.category_name)}
+        categories={categories.map((c) => ({ value: c.category_name, label: categoryLabel(c.category_name) }))}
         loading={sending}
         onSubmit={sendSpecial}
         onCancel={() => setSpecialOpen(false)}

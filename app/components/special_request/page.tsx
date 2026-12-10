@@ -14,7 +14,7 @@ export type SpecialRequestForm = {
 
 type SpecialRequestModalProps = {
   open: boolean;
-  categories: string[];
+  categories: { value: string; label: string }[];
   loading?: boolean;
   onSubmit: (data: SpecialRequestForm) => void | Promise<void>;
   onCancel: () => void;
@@ -97,8 +97,8 @@ export default function SpecialRequestModal({
             >
               <option value="">{lang.chooseCategory}</option>
               {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c.value} value={c.value}>
+                  {c.label}
                 </option>
               ))}
             </select>

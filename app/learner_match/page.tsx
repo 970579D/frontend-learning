@@ -10,7 +10,7 @@ import { useAuth } from "@/app/lib/auth";
 import { useRequirementText } from "@/app/lib/requirement";
 import { roleTheme } from "@/app/lib/theme";
 import { api, imageUrl, isSuccess, LearnerMatch, MatchCoach } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -90,6 +90,7 @@ export default function LearnerMatchPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("learner");
+  const { lang: current } = useLanguage();
   const [items, setItems] = useState<LearnerMatch[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [tick, setTick] = useState(0);
@@ -158,7 +159,7 @@ export default function LearnerMatchPage() {
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-white">{r.skill}</h2>
+                <h2 className="text-lg font-semibold text-white">{current === "th" && r.skill_th ? r.skill_th : r.skill}</h2>
                 <span className="text-xs text-gray-500">
                   {lang.match.requested(formatDateTime(r.create_date), r.special)}
                 </span>
