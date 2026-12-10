@@ -15,6 +15,7 @@ export type RegisterRequest = LoginRequest & {
 export type ApiResponse<T = unknown> = {
   status: "success" | "error";
   message: string;
+  code?: string | null;
   data: T | null;
 };
 
@@ -36,7 +37,7 @@ export type ProfileData = {
   image_path?: string | null;
   create_date: string;
   update_date: string;
-  skills?: { skill_name: string; status: "active" | "inactive" }[];
+  skills?: { skill_name: string; skill_name_th: string | null; status: "active" | "inactive" }[];
 };
 
 export type ImageData = {
@@ -60,7 +61,9 @@ export type AssessmentData = {
   id: number;
   uuid: string;
   assessment_skill: string;
+  assessment_skill_th: string | null;
   assessment_skill_category: string;
+  assessment_skill_category_th: string | null;
   status: "pending" | "pass" | "fail";
   total_attempt: number;
   attemps: AttemptData[];
@@ -178,6 +181,7 @@ export type LearnerMatch = LearnerRequest & { special: boolean; coaches: MatchCo
 export type MatchRequest = {
   uuid: string;
   skill: string;
+  skill_th: string | null;
   description: string;
   create_date: string;
   learner: {
@@ -264,7 +268,9 @@ export type SpecialExam = {
 export type CoachSpecial = {
   uuid: string;
   skill_name: string;
+  skill_name_th: string | null;
   category: string;
+  category_th: string | null;
   description: string;
   create_date: string;
   interest_count: number;
@@ -279,6 +285,7 @@ export type ExamBooking = {
   username: string;
   session_uuid: string;
   skill: string;
+  skill_th: string | null;
   exam_time: string;
   session_status: "open" | "closed" | "finished";
   session_type: "normal" | "special";

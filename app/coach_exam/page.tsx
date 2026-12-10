@@ -6,7 +6,7 @@ import { RefreshCw } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ExamBooking, ExamSession, isSuccess } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -25,6 +25,8 @@ export default function CoachExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("coach");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [open, setOpen] = useState<ExamSession[]>([]);
   const [mine, setMine] = useState<ExamBooking[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
@@ -81,7 +83,7 @@ export default function CoachExamPage() {
     return (
       <li key={s.uuid} className={s.session_type === "special" ? specialCard : normalCard}>
         <div>
-          <p className="font-semibold text-white">{s.skill}</p>
+          <p className="font-semibold text-white">{show(s.skill, s.skill_th)}</p>
           <p className="text-sm text-gray-400">{formatDateTime(s.exam_time)}</p>
           <p className="text-xs text-gray-500">{lang.scoreInfo(s.total_score, s.pass_percent, s.pass_score)}</p>
         </div>
@@ -126,7 +128,7 @@ export default function CoachExamPage() {
           {mine.map((b) => (
             <li key={b.uuid} className={b.session_type === "special" ? specialCard : normalCard}>
               <div>
-                <p className="font-semibold text-white">{b.skill}</p>
+                <p className="font-semibold text-white">{show(b.skill, b.skill_th)}</p>
                 <p className="text-sm text-gray-400">{formatDateTime(b.exam_time)}</p>
               </div>
 

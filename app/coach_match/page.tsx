@@ -9,7 +9,7 @@ import { useAuth } from "@/app/lib/auth";
 import { RequirementKey, useRequirementText } from "@/app/lib/requirement";
 import { roleTheme } from "@/app/lib/theme";
 import { api, imageUrl, isSuccess, MatchRequest } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
@@ -29,6 +29,8 @@ export default function CoachMatchPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("coach");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const { labelOf } = useRequirementText();
   const [items, setItems] = useState<MatchRequest[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
@@ -112,7 +114,7 @@ export default function CoachMatchPage() {
                     </div>
                   </div>
 
-                  <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">{r.skill}</span>
+                  <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">{show(r.skill, r.skill_th)}</span>
                 </div>
 
                 {r.description && <p className="mt-3 text-sm text-gray-300">{r.description}</p>}

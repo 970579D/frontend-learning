@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import type { AssessmentData, AttemptData } from "@/app/lib/api";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 const badge = {
@@ -18,6 +18,8 @@ type VerificationProps = {
 
 export default function Verification({ items, loading }: VerificationProps) {
   const lang = usePageLang("coach");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
 
   if (loading) {
     return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
@@ -45,8 +47,8 @@ export default function Verification({ items, loading }: VerificationProps) {
               <div key={a.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-white">{a.assessment_skill}</h2>
-                    <p className="text-sm text-gray-400">{a.assessment_skill_category}</p>
+                    <h2 className="text-lg font-semibold text-white">{show(a.assessment_skill, a.assessment_skill_th)}</h2>
+                    <p className="text-sm text-gray-400">{show(a.assessment_skill_category, a.assessment_skill_category_th)}</p>
                   </div>
                   <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs ${b.cls}`}>
                     <b.Icon size={14} />

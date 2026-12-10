@@ -7,7 +7,7 @@ import InterestModal from "@/app/components/interest/page";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { roleTheme } from "@/app/lib/theme";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDate, formatDateTime, formatDayString } from "@/app/lib/utils";
 import { api, CoachSpecial, isSuccess } from "@/app/lib/api";
 
@@ -17,6 +17,8 @@ export default function CoachSpecialSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("coach");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [items, setItems] = useState<CoachSpecial[]>([]);
   const [target, setTarget] = useState<CoachSpecial | null>(null);
   const [saving, setSaving] = useState(false);
@@ -116,8 +118,8 @@ export default function CoachSpecialSkillPage() {
               <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-white">{r.skill_name}</h2>
-                    <p className="text-sm text-gray-400">{lang.category}: {r.category}</p>
+                    <h2 className="text-lg font-semibold text-white">{show(r.skill_name, r.skill_name_th)}</h2>
+                    <p className="text-sm text-gray-400">{lang.category}: {show(r.category, r.category_th)}</p>
                   </div>
                   <span className="rounded-full bg-blue-900/50 px-3 py-1 text-xs text-blue-300">
                     {lang.special.finding}
@@ -195,7 +197,7 @@ export default function CoachSpecialSkillPage() {
       {target && (
         <InterestModal
           key={target.uuid}
-          skill={target.skill_name}
+          skill={show(target.skill_name, target.skill_name_th)}
           loading={saving}
           onSubmit={saveInterest}
           onCancel={() => setTarget(null)}

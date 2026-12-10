@@ -7,18 +7,19 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, CategoryData, isSuccess, SkillData } from "@/app/lib/api";
-import { useLanguage, usePageLang } from "@/app/lib/language";
+import { messageText, useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDate } from "@/app/lib/utils";
 
 const inputClass =
   "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
 
-type Notice = { type: "success" | "error"; message: string } | null;
+type Notice = { type: "success" | "error"; message: string; code?: string | null } | null;
 
 export default function AdminSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const messages = usePageLang("messages");
   const { lang: current } = useLanguage();
   const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [categories, setCategories] = useState<CategoryData[]>([]);
@@ -47,11 +48,11 @@ export default function AdminSkillPage() {
     setLoading(false);
 
     if (!isSuccess(res)) {
-      setNotice({ type: "error", message: res.message });
+      setNotice({ type: "error", message: res.message, code: res.code });
       return;
     }
 
-    setNotice({ type: "success", message: res.message });
+    setNotice({ type: "success", message: res.message, code: res.code });
     setOpenNames((names) => (names.includes(form.category_name) ? names : [...names, form.category_name]));
     setForm({ ...form, skill_name: "", skill_name_th: "" });
     const list = await api.catalog_skills();
@@ -179,7 +180,7 @@ export default function AdminSkillPage() {
       <Modal
         open={!!notice}
         type={notice?.type ?? "error"}
-        message={notice?.message ?? ""}
+        message={notice ? messageText(messages, notice.code, notice.message) : ""}
         onClose={() => setNotice(null)}
       />
     </div>

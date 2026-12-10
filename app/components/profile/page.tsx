@@ -6,7 +6,7 @@ import Modal from "@/app/components/modal/page";
 import { imageUrl, ProfileData } from "@/app/lib/api";
 import type { Role } from "@/app/lib/auth";
 import { fileToAvatar, useAvatar } from "@/app/lib/avatar";
-import { usePageLang } from "@/app/lib/language";
+import { useLanguage, usePageLang } from "@/app/lib/language";
 import { roleTheme } from "@/app/lib/theme";
 import { formatDateTime } from "@/app/lib/utils";
 
@@ -29,6 +29,8 @@ const inputClass =
 
 export default function Profile({ role, profile, loading, onImageChange, onNameChange }: ProfileProps) {
   const lang = usePageLang("profile");
+  const { lang: current } = useLanguage();
+  const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const nameHint = usePageLang("register").nameHint;
   const fileRef = useRef<HTMLInputElement>(null);
   const avatar = imageUrl(useAvatar(role, profile?.username));
@@ -221,7 +223,7 @@ export default function Profile({ role, profile, loading, onImageChange, onNameC
                         }`}
                     >
                       {passed && <BadgeCheck size={12} />}
-                      {s.skill_name}
+                      {show(s.skill_name, s.skill_name_th)}
                     </span>
                   );
                 })}
