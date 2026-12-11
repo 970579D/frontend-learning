@@ -64,6 +64,7 @@ export type AssessmentData = {
   assessment_skill_th: string | null;
   assessment_skill_category: string;
   assessment_skill_category_th: string | null;
+  special: boolean;
   status: "pending" | "pass" | "fail";
   total_attempt: number;
   attemps: AttemptData[];
@@ -105,6 +106,7 @@ export type ExamAssessment = {
   round_attempt: number | null;
   score: number | null;
   result: "pass" | "fail" | null;
+  special: boolean;
 };
 
 export type NameData = {

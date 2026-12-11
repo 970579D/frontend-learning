@@ -36,7 +36,7 @@ export default function HomePage() {
             alt={imagePath.alt}
             fill
             priority
-            sizes="(min-width: 768px) 720px, 100vw"
+            sizes="(min-width: 768px) 768px, 100vw"
             quality={75}
             className="object-cover"
           />
@@ -44,7 +44,7 @@ export default function HomePage() {
 
         <h1 className="text-4xl font-bold text-white">{lang.welcome}</h1>
 
-        <p className="max-w-3xl leading-relaxed text-gray-400">{lang.description}</p>
+        <p className="flex min-h-[80px] max-w-3xl items-center justify-center leading-relaxed text-gray-400">{lang.description}</p>
 
         <Link
           href="/menu"

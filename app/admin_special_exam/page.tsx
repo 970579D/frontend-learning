@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SpecialSkillOption } from "@/app/lib/api";
-import { useLanguage, usePageLang } from "@/app/lib/language";
+import { messageText, useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
 const inputClass =
@@ -21,12 +21,13 @@ const STATUSES: ExamSession["status"][] = ["open", "closed", "finished"];
 
 const optionLabel = (iso: string, coaches: string[]) => `${formatDateTime(iso)} (${coaches.join(", ")})`;
 
-type Notice = { type: "success" | "error"; message: string } | null;
+type Notice = { type: "success" | "error"; message: string; code?: string | null } | null;
 
 export default function AdminSpecialExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("admin");
+  const messages = usePageLang("messages");
   const { lang: current } = useLanguage();
   const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [sessions, setSessions] = useState<ExamSession[]>([]);
@@ -49,7 +50,7 @@ export default function AdminSpecialExamPage() {
   }, [ready, user, router]);
 
   const showError = (res: ApiResponse<unknown>) =>
-    setNotice({ type: "error", message: res.message });
+    setNotice({ type: "error", message: res.message, code: res.code });
 
   async function refreshSessions() {
     const res = await api.exam_sessions("special");
@@ -71,7 +72,7 @@ export default function AdminSpecialExamPage() {
     });
     if (!isSuccess(res)) return showError(res);
 
-    setNotice({ type: "success", message: res.message });
+    setNotice({ type: "success", message: res.message, code: res.code });
     setForm({ ...form, exam_time: "" });
     await refreshSessions();
   }
@@ -280,7 +281,7 @@ export default function AdminSpecialExamPage() {
       <Modal
         open={!!notice}
         type={notice?.type ?? "error"}
-        message={notice?.message ?? ""}
+        message={notice ? messageText(messages, notice.code, notice.message) : ""}
         onClose={() => setNotice(null)}
       />
     </div>

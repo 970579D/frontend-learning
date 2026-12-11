@@ -12,10 +12,10 @@ import { roleTheme } from "@/app/lib/theme";
 import {
   api, CategoryData, isSuccess, LearnerRequest, SkillData, SpecialRequest,
 } from "@/app/lib/api";
-import { useLanguage, usePageLang } from "@/app/lib/language";
+import { messageText, useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
-type Notice = { type: "success" | "error"; message: string } | null;
+type Notice = { type: "success" | "error"; message: string; code?: string | null } | null;
 
 const specialCls = {
   waiting: "bg-amber-900/50 text-amber-300",
@@ -28,6 +28,7 @@ export default function LearnerSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("learner");
+  const messages = usePageLang("messages");
   const { lang: current } = useLanguage();
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [skills, setSkills] = useState<SkillData[]>([]);
@@ -60,7 +61,7 @@ export default function LearnerSkillPage() {
       if (isSuccess(c)) setCategories(c.data ?? []);
       if (isSuccess(s)) setSkills(s.data ?? []);
       if (isSuccess(r)) setRequests(r.data ?? []);
-      else setNotice({ type: "error", message: r.message });
+      else setNotice({ type: "error", message: r.message, code: r.code });
       if (isSuccess(sp)) setSpecial(sp.data ?? []);
       setLoaded(true);
     });
@@ -83,7 +84,7 @@ export default function LearnerSkillPage() {
     setSending(false);
 
     closeConfirm();
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message, code: res.code });
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
@@ -95,7 +96,7 @@ export default function LearnerSkillPage() {
     setSending(false);
 
     if (isSuccess(res)) setSpecialOpen(false);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message, code: res.code });
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
@@ -156,7 +157,7 @@ export default function LearnerSkillPage() {
             ))
           )}
 
-          <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+          <div className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-gray-400">
                 {lang.skill.cantFind}
@@ -215,9 +216,9 @@ export default function LearnerSkillPage() {
           </div>
 
           {special.length > 0 && (
-            <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+            <div className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5">
               <h2 className="text-lg font-semibold text-white">{lang.skill.mySpecial}</h2>
-              <ul className="mt-2 divide-y divide-gray-800">
+              <ul className="mt-2 divide-y divide-red-500/20">
                 {special.map((s) => (
                   <li key={s.uuid} className="py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -268,7 +269,7 @@ export default function LearnerSkillPage() {
       <Modal
         open={!!notice}
         type={notice?.type ?? "error"}
-        message={notice?.message ?? ""}
+        message={notice ? messageText(messages, notice.code, notice.message) : ""}
         onClose={() => setNotice(null)}
       />
     </div>

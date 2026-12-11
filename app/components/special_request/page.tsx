@@ -65,7 +65,7 @@ export default function SpecialRequestModal({
         aria-modal="true"
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-xl shadow-black/50"
+        className="w-full max-w-sm rounded-2xl border border-red-900/60 bg-gray-950 bg-[linear-gradient(rgb(69_10_10/0.3),rgb(69_10_10/0.3))] p-6 shadow-xl shadow-black/50"
       >
         <Lightbulb className="mx-auto text-blue-400" size={44} strokeWidth={1.5} />
         <h2 className="mt-3 text-center text-xl font-semibold text-white">{lang.title}</h2>

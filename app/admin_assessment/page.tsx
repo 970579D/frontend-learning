@@ -87,7 +87,7 @@ export default function AdminAssessmentPage() {
           {waiting.map((i) => (
             <li
               key={i.booking_uuid}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4"
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${i.special ? "border-red-900/60 bg-red-950/30" : "border-gray-800 bg-gray-900"}`}
             >
               <div>
                 <p className="font-semibold text-white">{i.username}</p>
@@ -129,7 +129,7 @@ export default function AdminAssessmentPage() {
           {done.map((i) => (
             <li
               key={i.booking_uuid}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4"
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${i.special ? "border-red-900/60 bg-red-950/30" : "border-gray-800 bg-gray-900"}`}
             >
               <div>
                 <p className="font-semibold text-white">{i.username}</p>

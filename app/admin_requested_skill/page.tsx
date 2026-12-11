@@ -87,7 +87,7 @@ export default function AdminRequestedSkillPage() {
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
+        <p className="rounded-2xl border border-red-900/60 bg-red-950/30 p-8 text-center text-gray-400">
           {lang.requested.empty}
         </p>
       ) : (
@@ -96,7 +96,7 @@ export default function AdminRequestedSkillPage() {
             const photo = imageUrl(r.image_path);
 
             return (
-              <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+              <li key={r.uuid} className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold text-white">{show(r.skill_name, r.skill_name_th)}</h2>
@@ -144,7 +144,7 @@ export default function AdminRequestedSkillPage() {
                 )}
 
                 {(r.status === "finding_coach" || r.interests.length > 0) && (
-                  <div className="mt-4 border-t border-gray-800 pt-4">
+                  <div className="mt-4 border-t border-red-500/20 pt-4">
                     <p className="text-xs text-gray-500">{lang.requested.interested(r.interests.length)}</p>
 
                     {r.interests.length === 0 ? (

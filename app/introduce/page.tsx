@@ -27,21 +27,21 @@ function IntroduceContent() {
   const text = lang.skills[item.key];
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-xl flex-col items-center justify-center gap-6 p-6 text-center">
-      <div className="relative aspect-video w-full max-w-sm overflow-hidden rounded-2xl border border-gray-800">
+    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-5xl flex-col items-center justify-center gap-6 p-6 text-center">
+      <div className="relative aspect-video w-full max-w-lg overflow-hidden rounded-2xl border border-gray-800">
         <Image
           src={item.image}
           alt=""
           fill
           priority
-          sizes="(min-width: 640px) 384px, 100vw"
+          sizes="(min-width: 512px) 512px, 100vw"
           className="object-cover"
         />
       </div>
 
       <h1 className="text-3xl font-bold text-white">{text.title}</h1>
 
-      <p className="leading-relaxed text-gray-400">{text.description}</p>
+      <p className="flex min-h-[9.75rem] max-w-3xl items-center justify-center leading-relaxed text-gray-400">{text.description}</p>
 
       <Link
         href="/menu"

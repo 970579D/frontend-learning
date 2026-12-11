@@ -7,16 +7,17 @@ import InterestModal from "@/app/components/interest/page";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { roleTheme } from "@/app/lib/theme";
-import { useLanguage, usePageLang } from "@/app/lib/language";
+import { messageText, useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDate, formatDateTime, formatDayString } from "@/app/lib/utils";
 import { api, CoachSpecial, isSuccess } from "@/app/lib/api";
 
-type Notice = { type: "success" | "error"; message: string } | null;
+type Notice = { type: "success" | "error"; message: string; code?: string | null } | null;
 
 export default function CoachSpecialSkillPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("coach");
+  const messages = usePageLang("messages");
   const { lang: current } = useLanguage();
   const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [items, setItems] = useState<CoachSpecial[]>([]);
@@ -38,7 +39,7 @@ export default function CoachSpecialSkillPage() {
     api.special_coach(user.username).then((res) => {
       if (cancelled) return;
       if (isSuccess(res)) setItems(res.data ?? []);
-      else setNotice({ type: "error", message: res.message });
+      else setNotice({ type: "error", message: res.message, code: res.code });
     });
 
     const onFocus = () => setTick((t) => t + 1);
@@ -73,14 +74,14 @@ export default function CoachSpecialSkillPage() {
     setSaving(false);
 
     if (isSuccess(res)) setTarget(null);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message, code: res.code });
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
   async function book(sessionUuid: string) {
     if (!user) return;
     const res = await api.exam_book(user.username, sessionUuid);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message, code: res.code });
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
@@ -106,7 +107,7 @@ export default function CoachSpecialSkillPage() {
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
+        <p className="rounded-2xl border border-red-900/60 bg-red-950/30 p-8 text-center text-gray-400">
           {lang.special.empty}
         </p>
       ) : (
@@ -115,7 +116,7 @@ export default function CoachSpecialSkillPage() {
             const exams = r.exams.filter((x) => new Date(x.exam_time).getTime() > now);
 
             return (
-              <li key={r.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+              <li key={r.uuid} className="rounded-2xl border border-red-900/60 bg-red-950/30 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold text-white">{show(r.skill_name, r.skill_name_th)}</h2>
@@ -132,7 +133,7 @@ export default function CoachSpecialSkillPage() {
                   {lang.special.requested(formatDate(r.create_date), r.interest_count)}
                 </p>
 
-                <div className="mt-4 border-t border-gray-800 pt-4">
+                <div className="mt-4 border-t border-red-500/20 pt-4">
                   <p className="text-xs text-gray-500">{lang.special.scheduled}</p>
 
                   {exams.length === 0 ? (
@@ -207,7 +208,7 @@ export default function CoachSpecialSkillPage() {
       <Modal
         open={!!notice}
         type={notice?.type ?? "error"}
-        message={notice?.message ?? ""}
+        message={notice ? messageText(messages, notice.code, notice.message) : ""}
         onClose={() => setNotice(null)}
       />
     </div>

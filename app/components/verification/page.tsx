@@ -44,7 +44,12 @@ export default function Verification({ items, loading }: VerificationProps) {
             );
 
             return (
-              <div key={a.uuid} className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+              <div
+                key={a.uuid}
+                className={`rounded-2xl border p-5 ${
+                  a.special ? "border-red-900/60 bg-red-950/30" : "border-gray-800 bg-gray-900"
+                }`}
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold text-white">{show(a.assessment_skill, a.assessment_skill_th)}</h2>

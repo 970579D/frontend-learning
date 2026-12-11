@@ -28,7 +28,7 @@ import { roleTheme } from "@/app/lib/theme";
 import Modal from "@/app/components/modal/page";
 import { api, imageUrl } from "@/app/lib/api";
 import LanguageSwitch from "@/app/language_switch/page";
-import { usePageLang } from "@/app/lib/language";
+import { messageText, usePageLang } from "@/app/lib/language";
 
 const itemClass = "flex items-center gap-2 px-4 py-2 text-sm text-gray-200 hover:bg-gray-800";
 
@@ -37,9 +37,10 @@ export default function Header() {
   const pathname = usePathname();
   const { user, ready, signOut } = useAuth();
   const lang = usePageLang("header");
+  const messages = usePageLang("messages");
   const avatar = imageUrl(useAvatar(user?.role, user?.username));
   const theme = roleTheme[user?.role ?? "coach"];
-  const [result, setResult] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [result, setResult] = useState<{ type: "success" | "error"; message: string; code?: string | null } | null>(null);
 
   async function handleLogout() {
     if (!user) return;
@@ -53,11 +54,11 @@ export default function Header() {
       const res = await logout(user.session);
 
       if (res.status !== "success") {
-        setResult({ type: "error", message: res.message });
+        setResult({ type: "error", message: res.message, code: res.code });
         return;
       }
 
-      setResult({ type: "success", message: res.message });
+      setResult({ type: "success", message: res.message, code: res.code });
     }
 
     signOut();
@@ -201,7 +202,7 @@ export default function Header() {
       <Modal
         open={!!result}
         type={result?.type ?? "error"}
-        message={result?.message ?? ""}
+        message={result ? messageText(messages, result.code, result.message) : ""}
         onClose={() => setResult(null)}
       />
     </>

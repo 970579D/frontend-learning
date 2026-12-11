@@ -6,10 +6,10 @@ import { RefreshCw } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ExamBooking, ExamSession, isSuccess } from "@/app/lib/api";
-import { useLanguage, usePageLang } from "@/app/lib/language";
+import { messageText, useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
 
-type Notice = { type: "success" | "error"; message: string } | null;
+type Notice = { type: "success" | "error"; message: string; code?: string | null } | null;
 
 async function fetchAll(username: string) {
   const [o, m] = await Promise.all([api.exam_open(username), api.exam_my_bookings(username)]);
@@ -25,6 +25,7 @@ export default function CoachExamPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const lang = usePageLang("coach");
+  const messages = usePageLang("messages");
   const { lang: current } = useLanguage();
   const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
   const [open, setOpen] = useState<ExamSession[]>([]);
@@ -44,9 +45,9 @@ export default function CoachExamPage() {
     fetchAll(user.username).then(({ o, m }) => {
       if (cancelled) return;
       if (isSuccess(o)) setOpen(o.data ?? []);
-      else setNotice({ type: "error", message: o.message });
+      else setNotice({ type: "error", message: o.message, code: o.code });
       if (isSuccess(m)) setMine(m.data ?? []);
-      else setNotice({ type: "error", message: m.message });
+      else setNotice({ type: "error", message: m.message, code: m.code });
     });
 
     const onFocus = () => setTick((t) => t + 1);
@@ -61,14 +62,14 @@ export default function CoachExamPage() {
   async function book(sessionUuid: string) {
     if (!user) return;
     const res = await api.exam_book(user.username, sessionUuid);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message, code: res.code });
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
   async function checkIn(bookingUuid: string) {
     if (!user) return;
     const res = await api.exam_check_in(user.username, bookingUuid);
-    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message });
+    setNotice({ type: isSuccess(res) ? "success" : "error", message: res.message, code: res.code });
     if (isSuccess(res)) setTick((t) => t + 1);
   }
 
@@ -181,7 +182,7 @@ export default function CoachExamPage() {
       <Modal
         open={!!notice}
         type={notice?.type ?? "error"}
-        message={notice?.message ?? ""}
+        message={notice ? messageText(messages, notice.code, notice.message) : ""}
         onClose={() => setNotice(null)}
       />
     </div>
