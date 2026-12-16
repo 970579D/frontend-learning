@@ -27,10 +27,7 @@ export default function CoachRegisterPage() {
   async function handleRegister(body: RegisterRequest) {
     if (!detail) return;
     setLoading(true);
-    const res = await api.register_coach({
-      ...body,
-      detail: { ...detail, cost: Number(detail.cost) },
-    });
+    const res = await api.register_coach({ ...body, detail });
     setLoading(false);
     setResult(res);
   }

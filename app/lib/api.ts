@@ -67,6 +67,7 @@ export type AssessmentData = {
   special: boolean;
   status: "pending" | "pass" | "fail";
   total_attempt: number;
+  cost: number | null;
   attemps: AttemptData[];
 };
 
@@ -165,7 +166,6 @@ export type Responder = {
 export type CoachDetailBody = {
   about_coach: string;
   course_description: string;
-  cost: number;
   place_to_coach: string;
   coaching_mode: string;
 };
@@ -392,6 +392,8 @@ export const api = {
     request<ImageData>(`/learner/image/${enc(username)}`, { method: "DELETE" }),
   get_coach_assessment: (username: string) =>
     request<AssessmentData[]>(`/coach/assessment/${enc(username)}`, { method: "GET" }),
+  cost_coach: (username: string, skill: string, cost: number) =>
+    request<{ skill: string; cost: number }>(`/coach/assessment/cost/${enc(username)}`, json("PUT", { skill, cost })),
   catalog_categories: () => request<CategoryData[]>("/skill/category"),
   catalog_create_category: (category_name: string, category_name_th: string) =>
     request<CategoryData>("/skill/category", json("POST", { category_name, category_name_th })),

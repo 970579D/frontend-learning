@@ -8,7 +8,6 @@ const optionsOf = (key: RequirementKey) => QUESTIONS.find((q) => q.key === key)?
 export type CoachDetailKey =
   | "about_coach"
   | "course_description"
-  | "cost"
   | "place_to_coach"
   | "coaching_mode";
 
@@ -21,14 +20,6 @@ export const COACH_QUESTIONS: Question[] = [
     type: "text",
     placeholder: "Your experience, teaching style and what learners can expect",
     max: 1000,
-  },
-  {
-    key: "cost",
-    title: "What cost do you expect for coaching?",
-    type: "number",
-    unit: "THB per hour",
-    placeholder: "e.g. 500",
-    max: 100000,
   },
   {
     key: "course_description",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import type { AssessmentData, AttemptData } from "@/app/lib/api";
 import { useLanguage, usePageLang } from "@/app/lib/language";
@@ -14,12 +15,26 @@ const badge = {
 type VerificationProps = {
   items: AssessmentData[];
   loading: boolean;
+  onSaveCost: (skill: string, cost: number) => Promise<void>;
 };
 
-export default function Verification({ items, loading }: VerificationProps) {
+const costInputClass =
+  "w-32 rounded border border-gray-700 bg-gray-800 p-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500";
+
+export default function Verification({ items, loading, onSaveCost }: VerificationProps) {
   const lang = usePageLang("coach");
   const { lang: current } = useLanguage();
   const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<string | null>(null);
+
+  async function saveCost(a: AssessmentData) {
+    const value = drafts[a.uuid] ?? (a.cost !== null ? String(a.cost) : "");
+    if (value === "") return;
+    setSaving(a.uuid);
+    await onSaveCost(a.assessment_skill, Number(value));
+    setSaving(null);
+  }
 
   if (loading) {
     return <p className="mt-24 text-center text-gray-400">{lang.loading}</p>;
@@ -65,6 +80,39 @@ export default function Verification({ items, loading }: VerificationProps) {
                   {lang.verification.attempts(a.total_attempt)}
                   {best && ` · ${lang.verification.best(best.score, best.total_score)}`}
                 </p>
+
+                {a.status === "pass" && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      saveCost(a);
+                    }}
+                    className={`mt-4 border-t pt-4 ${a.special ? "border-red-500/20" : "border-gray-800"}`}
+                  >
+                    <label className="text-sm text-gray-400">{lang.verification.cost}</label>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <input
+                        type="number"
+                        min={0}
+                        inputMode="numeric"
+                        className={costInputClass}
+                        placeholder={lang.verification.costPlaceholder}
+                        value={drafts[a.uuid] ?? (a.cost !== null ? String(a.cost) : "")}
+                        onChange={(e) => setDrafts({ ...drafts, [a.uuid]: e.target.value.replace(/\D/g, "") })}
+                        required
+                      />
+                      <span className="text-sm text-gray-400">{lang.verification.costUnit}</span>
+                      <button
+                        type="submit"
+                        disabled={saving === a.uuid}
+                        className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-500 disabled:opacity-50"
+                      >
+                        {lang.verification.save}
+                      </button>
+                    </div>
+                    {a.cost === null && <p className="mt-1 text-xs text-gray-500">{lang.verification.costNotSet}</p>}
+                  </form>
+                )}
 
                 <details className="mt-3 text-sm">
                   <summary className="cursor-pointer text-gray-400 hover:text-gray-200">

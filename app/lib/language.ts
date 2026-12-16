@@ -786,6 +786,11 @@ type CoachText = {
     noAttempts: string;
     pass: string;
     fail: string;
+    cost: string;
+    costPlaceholder: string;
+    costUnit: string;
+    costNotSet: string;
+    save: string;
   };
   match: {
     title: string;
@@ -832,11 +837,6 @@ const coachEn: CoachText = {
       title: "Tell learners about yourself",
       placeholder: "Your experience, teaching style and what learners can expect",
     },
-    cost: {
-      title: "What cost do you expect for coaching?",
-      placeholder: "e.g. 500",
-      unit: "THB per hour",
-    },
     course_description: {
       title: "Describe the course you will teach",
       placeholder: "What you will teach, the lesson plan, how long it takes and what learners need to prepare",
@@ -877,6 +877,11 @@ const coachEn: CoachText = {
     noAttempts: "No attempts yet",
     pass: "Pass",
     fail: "Fail",
+    cost: "Cost for this skill",
+    costPlaceholder: "e.g. 500",
+    costUnit: "THB per hour",
+    costNotSet: "Not set yet. Learners will not see your cost for this skill.",
+    save: "Save",
   },
   match: {
     title: "Match",
@@ -932,11 +937,6 @@ const coachTh: CoachText = {
       title: "แนะนำตัวคุณให้ผู้เรียนรู้จัก",
       placeholder: "ประสบการณ์ สไตล์การสอน และสิ่งที่ผู้เรียนจะได้รับ",
     },
-    cost: {
-      title: "ค่าสอนที่คุณต้องการเท่าไร?",
-      placeholder: "เช่น 500",
-      unit: "บาทต่อชั่วโมง",
-    },
     course_description: {
       title: "อธิบายคอร์สที่คุณจะสอน",
       placeholder: "สอนอะไร แผนการสอน ใช้เวลานานเท่าไร และผู้เรียนต้องเตรียมอะไรบ้าง",
@@ -977,6 +977,11 @@ const coachTh: CoachText = {
     noAttempts: "ยังไม่มีประวัติการสอบ",
     pass: "ผ่าน",
     fail: "ไม่ผ่าน",
+    cost: "ค่าสอนของทักษะนี้",
+    costPlaceholder: "เช่น 500",
+    costUnit: "บาทต่อชั่วโมง",
+    costNotSet: "ยังไม่ได้ตั้งค่าสอน ผู้เรียนจะยังไม่เห็นค่าสอนของทักษะนี้",
+    save: "บันทึก",
   },
   match: {
     title: "จับคู่",
@@ -1433,6 +1438,9 @@ const messageEn = {
   names_too_long: (p) => `Names must be ${p.max} characters or fewer`,
   phone_invalid: (p) => `Phone number must be ${p.min} to ${p.max} digits`,
   name_updated: "Name updated successfully",
+  cost_updated: "Cost updated successfully",
+  assessment_not_found: "You have not taken an exam for this skill",
+  assessment_not_passed: "You can set the cost only for a skill you passed",
   name_update_failed: "Could not update name",
   image_updated: "Image updated successfully",
   image_removed: "Image removed",
@@ -1542,6 +1550,9 @@ const messageTh: MessageText = {
   names_too_long: (p) => `ชื่อและนามสกุลต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
   phone_invalid: (p) => `เบอร์โทรต้องมี ${p.min} ถึง ${p.max} หลัก`,
   name_updated: "แก้ไขชื่อสำเร็จ",
+  cost_updated: "บันทึกค่าสอนสำเร็จ",
+  assessment_not_found: "คุณยังไม่ได้สอบทักษะนี้",
+  assessment_not_passed: "ตั้งค่าสอนได้เฉพาะทักษะที่สอบผ่านแล้ว",
   name_update_failed: "แก้ไขชื่อไม่สำเร็จ",
   image_updated: "อัปเดตรูปสำเร็จ",
   image_removed: "ลบรูปแล้ว",
