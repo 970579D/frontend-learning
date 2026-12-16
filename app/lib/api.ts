@@ -37,7 +37,7 @@ export type ProfileData = {
   image_path?: string | null;
   create_date: string;
   update_date: string;
-  skills?: { skill_name: string; skill_name_th: string | null; status: "active" | "inactive" }[];
+  skills?: { skill_name: string; skill_name_th: string | null; status: "active" | "inactive"; special: boolean }[];
 };
 
 export type ImageData = {
@@ -92,6 +92,21 @@ export type ExamResult = {
   score: number;
   total_score: number;
   status: "pass" | "fail";
+};
+
+export type RequestStat = {
+  skill: string;
+  skill_th: string | null;
+  total: number;
+};
+
+export type ExamStat = {
+  skill: string;
+  skill_th: string | null;
+  total: number;
+  passed: number;
+  failed: number;
+  pass_percent: number;
 };
 
 export type ExamAssessment = {
@@ -239,6 +254,8 @@ export type ExamSession = {
   pass_score: number;
   status: "open" | "closed" | "finished";
   booking_count: number;
+  attended_count: number;
+  assessed_count: number;
   booked: boolean;
   passed: boolean;
 };
@@ -392,6 +409,8 @@ export const api = {
   exam_verify: (bookingUuid: string, verify: boolean) =>
     request<ExamBooking>(`/exam/check-in/${bookingUuid}/verify`, json("PUT", { verify })),
   exam_assessments: () => request<ExamAssessment[]>("/exam/assessment"),
+  exam_stats: () => request<ExamStat[]>("/exam/stats"),
+  request_stats: () => request<RequestStat[]>("/request/stats"),
   exam_result: (bookingUuid: string, score: number) =>
     request<ExamResult>("/exam/result", json("POST", { booking_uuid: bookingUuid, score })),
   exam_open: (username: string) => request<ExamSession[]>(`/exam/open/${enc(username)}`),

@@ -248,6 +248,7 @@ type ProfileText = {
   noSkills: string;
   passed: string;
   notPassed: string;
+  special: string;
   examPassed: string;
   examNotPassed: string;
   chooseImage: string;
@@ -277,6 +278,7 @@ const profileEn: ProfileText = {
   noSkills: "No skills yet",
   passed: "Passed",
   notPassed: "Not passed yet",
+  special: "Special skill",
   examPassed: "Exam passed",
   examNotPassed: "Exam not passed yet",
   chooseImage: "Please choose an image file",
@@ -306,6 +308,7 @@ const profileTh: ProfileText = {
   noSkills: "ยังไม่มีทักษะ",
   passed: "สอบผ่าน",
   notPassed: "ยังไม่ผ่าน",
+  special: "ทักษะพิเศษ",
   examPassed: "สอบผ่านแล้ว",
   examNotPassed: "ยังสอบไม่ผ่าน",
   chooseImage: "กรุณาเลือกไฟล์รูปภาพ",
@@ -423,8 +426,11 @@ type AdminText = {
     specialEmpty: string;
     noOptions: string;
     expired: string;
+    expiredBadge: string;
     scoreInfo: (total: number, percent: number, pass: number) => string;
     bookings: (count: number) => string;
+    attendedCount: (count: number) => string;
+    assessedCount: (count: number) => string;
     noBookings: string;
     attended: string;
     checkedIn: string;
@@ -442,6 +448,16 @@ type AdminText = {
     interested: (count: number) => string;
     noInterest: string;
     status: Record<SpecialStatus, string>;
+  };
+  dashboard: {
+    requestTitle: string;
+    examTitle: string;
+    top: string;
+    requests: (count: number) => string;
+    attempts: (count: number) => string;
+    passCount: (count: number, percent: number) => string;
+    failCount: (count: number, percent: number) => string;
+    empty: string;
   };
 };
 
@@ -501,8 +517,11 @@ const adminEn: AdminText = {
     specialEmpty: "No special exam sessions yet",
     noOptions: "No special skill has an interested coach yet. Start finding a coach on Requested skill first.",
     expired: "Expired sessions",
+    expiredBadge: "expired",
     scoreInfo: (total, percent, pass) => `Total score ${total} · pass ${percent}% (${pass})`,
     bookings: (count) => `${count} booking${count === 1 ? "" : "s"}`,
+    attendedCount: (count) => `${count} attended`,
+    assessedCount: (count) => `${count} assessed`,
     noBookings: "No bookings",
     attended: "Attended",
     checkedIn: "Checked in",
@@ -525,6 +544,16 @@ const adminEn: AdminText = {
       approved: "approved",
       rejected: "rejected",
     },
+  },
+  dashboard: {
+    requestTitle: "Most requested normal skills",
+    examTitle: "Most examined skills",
+    top: "Top 10",
+    requests: (count) => `${count} ${count === 1 ? "request" : "requests"}`,
+    attempts: (count) => `Total ${count} ${count === 1 ? "exam" : "exams"}`,
+    passCount: (count, percent) => `Passed ${count} (${percent}%)`,
+    failCount: (count, percent) => `Not passed ${count} (${percent}%)`,
+    empty: "No data yet",
   },
 };
 
@@ -584,8 +613,11 @@ const adminTh: AdminText = {
     specialEmpty: "ยังไม่มีรอบสอบพิเศษ",
     noOptions: "ยังไม่มีทักษะพิเศษที่มีผู้สอนสนใจ ให้กดค้นหาผู้สอนในหน้าทักษะที่หาผู้สอนก่อน",
     expired: "รอบสอบที่หมดเวลาแล้ว",
+    expiredBadge: "หมดเวลา",
     scoreInfo: (total, percent, pass) => `คะแนนเต็ม ${total} · ผ่าน ${percent}% (${pass})`,
     bookings: (count) => `จอง ${count} คน`,
+    attendedCount: (count) => `เข้าสอบ ${count} คน`,
+    assessedCount: (count) => `บันทึกผล ${count} คน`,
     noBookings: "ยังไม่มีการจอง",
     attended: "เข้าสอบแล้ว",
     checkedIn: "เช็กอินแล้ว",
@@ -608,6 +640,16 @@ const adminTh: AdminText = {
       approved: "อนุมัติแล้ว",
       rejected: "ปฏิเสธแล้ว",
     },
+  },
+  dashboard: {
+    requestTitle: "ทักษะปกติที่ผู้เรียนขอมากที่สุด",
+    examTitle: "ทักษะที่ผู้สอนสอบมากที่สุด",
+    top: "10 อันดับแรก",
+    requests: (count) => `${count} คำขอ`,
+    attempts: (count) => `สอบทั้งหมด ${count} ครั้ง`,
+    passCount: (count, percent) => `ผ่าน ${count} (${percent}%)`,
+    failCount: (count, percent) => `ไม่ผ่าน ${count} (${percent}%)`,
+    empty: "ยังไม่มีข้อมูล",
   },
 };
 
@@ -1290,7 +1332,7 @@ const learnerEn: LearnerText = {
     title: "Request a special skill",
     subtitle: "The admin will review your request.",
     skill: "Skill to learn",
-    skillPlaceholder: "e.g. Photography",
+    skillPlaceholder: "What skill do you want to learn?",
     category: "Category",
     chooseCategory: "Choose a category",
     description: "Description",
@@ -1348,7 +1390,7 @@ const learnerTh: LearnerText = {
     title: "ขอทักษะพิเศษ",
     subtitle: "ผู้ดูแลระบบจะตรวจสอบคำขอของคุณ",
     skill: "ทักษะที่อยากเรียน",
-    skillPlaceholder: "เช่น การถ่ายภาพ",
+    skillPlaceholder: "คุณอยากเรียนทักษะอะไร",
     category: "หมวดหมู่",
     chooseCategory: "เลือกหมวดหมู่",
     description: "รายละเอียด",

@@ -217,9 +217,11 @@ export default function Profile({ role, profile, loading, onImageChange, onNameC
                     <span
                       key={s.skill_name}
                       title={passed ? lang.examPassed : lang.examNotPassed}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs ${passed
-                        ? "bg-emerald-900/60 text-emerald-300 ring-1 ring-emerald-500/50"
-                        : "bg-gray-800 text-gray-300"
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs ${s.special
+                        ? "bg-red-900/60 text-red-300 ring-1 ring-red-500/50"
+                        : passed
+                          ? "bg-emerald-900/60 text-emerald-300 ring-1 ring-emerald-500/50"
+                          : "bg-gray-800 text-gray-300"
                         }`}
                     >
                       {passed && <BadgeCheck size={12} />}
@@ -234,6 +236,9 @@ export default function Profile({ role, profile, loading, onImageChange, onNameC
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full bg-gray-500" /> {lang.notPassed}
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-red-400" /> {lang.special}
                 </span>
               </p>
             </>

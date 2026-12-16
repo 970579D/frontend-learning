@@ -19,6 +19,8 @@ const statusCls = {
 
 const STATUSES: ExamSession["status"][] = ["open", "closed", "finished"];
 
+const isExpired = (s: ExamSession) => new Date(s.exam_time).getTime() < Date.now();
+
 const optionLabel = (iso: string, coaches: string[]) => `${formatDateTime(iso)} (${coaches.join(", ")})`;
 
 type Notice = { type: "success" | "error"; message: string; code?: string | null } | null;
@@ -115,7 +117,7 @@ export default function AdminSpecialExamPage() {
       ) : (
         <form
           onSubmit={createSession}
-          className="mb-8 flex flex-col gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:flex-row sm:flex-wrap sm:items-end"
+          className="mb-8 flex flex-col gap-3 rounded-2xl border border-red-900/60 bg-red-950/30 p-5 sm:flex-row sm:flex-wrap sm:items-end"
         >
           <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-gray-400">
             {lang.skill}
@@ -206,6 +208,11 @@ export default function AdminSpecialExamPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
+                    {isExpired(s) && (
+                      <span className="rounded-full bg-red-900/60 px-3 py-1 text-xs text-red-300">
+                        {lang.exam.expiredBadge}
+                      </span>
+                    )}
                     <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>
                       {lang.exam.status[s.status]}
                     </span>
@@ -230,6 +237,9 @@ export default function AdminSpecialExamPage() {
                 >
                   <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
                   {lang.exam.bookings(s.booking_count)}
+                  <span className="text-red-200/60">
+                    ({lang.exam.attendedCount(s.attended_count)}, {lang.exam.assessedCount(s.assessed_count)})
+                  </span>
                 </button>
 
                 {isOpen && (

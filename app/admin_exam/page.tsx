@@ -2,12 +2,12 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import Modal from "@/app/components/modal/page";
 import { useAuth } from "@/app/lib/auth";
 import { api, ApiResponse, ExamBooking, ExamSession, isSuccess, SkillData } from "@/app/lib/api";
 import { messageText, useLanguage, usePageLang } from "@/app/lib/language";
-import { formatDate, formatDateTime, TIME_SLOTS, todayString } from "@/app/lib/utils";
+import { formatDate, formatDateTime, formatDayString, TIME_SLOTS, todayString } from "@/app/lib/utils";
 
 const inputClass =
   "rounded border border-gray-700 bg-gray-800 p-2 text-gray-100 outline-none focus:border-blue-500";
@@ -129,7 +129,7 @@ export default function AdminExamPage() {
     return (
       <div
         key={s.uuid}
-        className={`rounded-2xl border border-gray-800 bg-gray-900 p-5 ${expired ? "opacity-60" : ""}`}
+        className="rounded-2xl border border-gray-800 bg-gray-900 p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -141,6 +141,11 @@ export default function AdminExamPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {expired && (
+              <span className="rounded-full bg-red-900/60 px-3 py-1 text-xs text-red-300">
+                {lang.exam.expiredBadge}
+              </span>
+            )}
             <span className={`rounded-full px-3 py-1 text-xs ${statusCls[s.status]}`}>
               {lang.exam.status[s.status]}
             </span>
@@ -165,6 +170,9 @@ export default function AdminExamPage() {
         >
           <ChevronDown size={14} className={isOpen ? "rotate-180" : ""} />
           {lang.exam.bookings(s.booking_count)}
+          <span className="text-gray-500">
+            ({lang.exam.attendedCount(s.attended_count)}, {lang.exam.assessedCount(s.assessed_count)})
+          </span>
         </button>
 
         {isOpen && (
@@ -238,14 +246,23 @@ export default function AdminExamPage() {
 
         <label className="flex min-w-40 flex-1 flex-col gap-1 text-sm text-gray-400">
           {lang.exam.examDate}
-          <input
-            type="date"
-            min={todayString()}
-            className={inputClass}
-            value={form.exam_date}
-            onChange={(e) => setForm({ ...form, exam_date: e.target.value })}
-            required
-          />
+          <div className="relative">
+            <div className={`${inputClass} pointer-events-none flex items-center justify-between`}>
+              <span className={form.exam_date ? "text-gray-100" : "text-gray-500"}>
+                {form.exam_date ? formatDayString(form.exam_date) : "dd/mm/yyyy"}
+              </span>
+              <CalendarDays size={16} className="text-gray-400" />
+            </div>
+            <input
+              type="date"
+              min={todayString()}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              value={form.exam_date}
+              onClick={(e) => e.currentTarget.showPicker?.()}
+              onChange={(e) => setForm({ ...form, exam_date: e.target.value })}
+              required
+            />
+          </div>
         </label>
 
         <label className="flex w-32 flex-col gap-1 text-sm text-gray-400">
