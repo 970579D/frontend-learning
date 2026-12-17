@@ -800,6 +800,14 @@ type CoachText = {
     requested: (date: string) => string;
     noRequirement: string;
     fields: Record<RequirementKey, string>;
+    review: string;
+    editReview: string;
+    reviewTitle: (name: string) => string;
+    reviewScore: string;
+    reviewPlaceholder: string;
+    reviewSubmit: string;
+    reviewCancel: string;
+    yourReview: string;
   };
   special: {
     title: string;
@@ -901,6 +909,14 @@ const coachEn: CoachText = {
       place_to_learn: "Place",
       province: "Province",
     },
+    review: "Review",
+    editReview: "Edit review",
+    reviewTitle: (name) => `Review ${name}`,
+    reviewScore: "Score",
+    reviewPlaceholder: "Notes about this learner (optional)",
+    reviewSubmit: "Submit review",
+    reviewCancel: "Cancel",
+    yourReview: "Your review",
   },
   special: {
     title: "Special skill",
@@ -1002,6 +1018,14 @@ const coachTh: CoachText = {
       place_to_learn: "สถานที่",
       province: "จังหวัด",
     },
+    review: "รีวิว",
+    editReview: "แก้ไขรีวิว",
+    reviewTitle: (name) => `รีวิว ${name}`,
+    reviewScore: "คะแนน",
+    reviewPlaceholder: "บันทึกเกี่ยวกับผู้เรียนคนนี้ (ไม่บังคับ)",
+    reviewSubmit: "ส่งรีวิว",
+    reviewCancel: "ยกเลิก",
+    yourReview: "รีวิวของคุณ",
   },
   special: {
     title: "ทักษะพิเศษ",
@@ -1335,6 +1359,14 @@ type LearnerText = {
     place: string;
     mode: string;
     noDetail: string;
+    review: string;
+    editReview: string;
+    reviewTitle: (name: string) => string;
+    reviewScore: string;
+    reviewPlaceholder: string;
+    reviewSubmit: string;
+    reviewCancel: string;
+    yourReview: string;
   };
 };
 
@@ -1400,6 +1432,14 @@ const learnerEn: LearnerText = {
     place: "Place",
     mode: "Mode",
     noDetail: "This coach has not added details yet",
+    review: "Review",
+    editReview: "Edit review",
+    reviewTitle: (name) => `Review ${name}`,
+    reviewScore: "Score",
+    reviewPlaceholder: "Tell other learners about this coach (optional)",
+    reviewSubmit: "Submit review",
+    reviewCancel: "Cancel",
+    yourReview: "Your review",
   },
 };
 
@@ -1465,6 +1505,14 @@ const learnerTh: LearnerText = {
     place: "สถานที่",
     mode: "รูปแบบ",
     noDetail: "ผู้สอนคนนี้ยังไม่ได้เพิ่มรายละเอียด",
+    review: "รีวิว",
+    editReview: "แก้ไขรีวิว",
+    reviewTitle: (name) => `รีวิว ${name}`,
+    reviewScore: "คะแนน",
+    reviewPlaceholder: "เล่าให้ผู้เรียนคนอื่นฟังเกี่ยวกับผู้สอนคนนี้ (ไม่บังคับ)",
+    reviewSubmit: "ส่งรีวิว",
+    reviewCancel: "ยกเลิก",
+    yourReview: "รีวิวของคุณ",
   },
 };
 
@@ -1486,6 +1534,11 @@ const messageEn = {
   phone_invalid: (p) => `Phone number must be ${p.min} to ${p.max} digits`,
   name_updated: "Name updated successfully",
   cost_updated: "Cost updated successfully",
+  review_saved: "Review saved successfully",
+  review_not_allowed: "View the coach phone number before writing a review",
+  review_learner_not_allowed: "View the learner phone number before writing a review",
+  review_score_invalid: (p) => `Score must be between ${p.min} and ${p.max}`,
+  review_too_long: (p) => `Review must be ${p.max} characters or fewer`,
   assessment_not_found: "You have not taken an exam for this skill",
   assessment_not_passed: "You can set the cost only for a skill you passed",
   name_update_failed: "Could not update name",
@@ -1598,6 +1651,11 @@ const messageTh: MessageText = {
   phone_invalid: (p) => `เบอร์โทรต้องมี ${p.min} ถึง ${p.max} หลัก`,
   name_updated: "แก้ไขชื่อสำเร็จ",
   cost_updated: "บันทึกค่าสอนสำเร็จ",
+  review_saved: "บันทึกรีวิวสำเร็จ",
+  review_not_allowed: "ต้องดูเบอร์โทรของผู้สอนก่อนจึงจะรีวิวได้",
+  review_learner_not_allowed: "ต้องดูเบอร์โทรของผู้เรียนก่อนจึงจะรีวิวได้",
+  review_score_invalid: (p) => `คะแนนต้องอยู่ระหว่าง ${p.min} ถึง ${p.max}`,
+  review_too_long: (p) => `รีวิวต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
   assessment_not_found: "คุณยังไม่ได้สอบทักษะนี้",
   assessment_not_passed: "ตั้งค่าสอนได้เฉพาะทักษะที่สอบผ่านแล้ว",
   name_update_failed: "แก้ไขชื่อไม่สำเร็จ",

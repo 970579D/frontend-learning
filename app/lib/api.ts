@@ -191,6 +191,10 @@ export type MatchCoach = {
   best_total_score: number;
   best_percent: number;
   total_attempt: number;
+  phone: string | null;
+  viewed: boolean;
+  review_score: number | null;
+  review_description: string | null;
 };
 
 export type LearnerMatch = LearnerRequest & { skill_th: string | null; special: boolean; coaches: MatchCoach[] };
@@ -208,6 +212,10 @@ export type MatchRequest = {
     image_path: string | null;
   };
   requirement: RequirementInfo | null;
+  phone: string | null;
+  viewed: boolean;
+  review_score: number | null;
+  review_description: string | null;
 };
 
 export type PhoneData = {
@@ -437,8 +445,18 @@ export const api = {
     request<unknown>("/request/response", json("POST", { username, request_uuid: requestUuid })),
   request_match_learner: (username: string) =>
     request<LearnerMatch[]>(`/request/learner/${enc(username)}/match`),
-  request_coach_phone: (learner: string, coach: string) =>
-    request<PhoneData>(`/request/learner/${enc(learner)}/phone/${enc(coach)}`),
+  request_coach_phone: (learner: string, coach: string, skill: string) =>
+    request<PhoneData>(`/request/learner/${enc(learner)}/phone/${enc(coach)}?skill=${enc(skill)}`),
+  review_coach: (learner: string, coach: string, skill: string, score: number, description: string) =>
+    request<{ coach_username: string; skill: string; coach_score: number; description: string | null }>(
+      `/request/learner/${enc(learner)}/review/${enc(coach)}`,
+      json("PUT", { skill, score, description }),
+    ),
+  review_learner: (coach: string, learner: string, score: number, description: string) =>
+    request<{ learner_username: string; learner_score: number; description: string | null }>(
+      `/request/coach/${enc(coach)}/review/${enc(learner)}`,
+      json("PUT", { score, description }),
+    ),
   request_learner_phone: (coach: string, requestUuid: string) =>
     request<PhoneData>(`/request/coach/${enc(coach)}/phone/${requestUuid}`),
   special_create: (body: { username: string; skill_name: string; category: string; description: string }) =>

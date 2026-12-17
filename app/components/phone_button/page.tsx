@@ -7,12 +7,15 @@ import { usePageLang } from "@/app/lib/language";
 
 type PhoneButtonProps = {
   load: () => Promise<ApiResponse<PhoneData>>;
+  initialPhone?: string | null;
+  initialShown?: boolean;
+  onShown?: (phone: string | null) => void;
 };
 
-export default function PhoneButton({ load }: PhoneButtonProps) {
+export default function PhoneButton({ load, initialPhone = null, initialShown = false, onShown }: PhoneButtonProps) {
   const lang = usePageLang("phone");
-  const [phone, setPhone] = useState<string | null>(null);
-  const [shown, setShown] = useState(false);
+  const [phone, setPhone] = useState<string | null>(initialPhone);
+  const [shown, setShown] = useState(initialShown);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -25,6 +28,7 @@ export default function PhoneButton({ load }: PhoneButtonProps) {
     if (isSuccess(res)) {
       setPhone(res.data?.phone ?? null);
       setShown(true);
+      onShown?.(res.data?.phone ?? null);
     } else {
       setError(res.message);
     }
