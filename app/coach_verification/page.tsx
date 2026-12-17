@@ -32,14 +32,15 @@ export default function CoachVerificationPage() {
   }, [ready, user, router]);
 
   async function handleSaveCost(skill: string, cost: number) {
-    if (!user) return;
+    if (!user) return false;
     const res = await api.cost_coach(user.username, skill, cost);
     if (isSuccess(res)) {
       setItems((list) => list.map((a) => (a.assessment_skill === skill ? { ...a, cost } : a)));
       setNotice({ type: "success", message: res.message, code: res.code });
-    } else {
-      setNotice({ type: "error", message: res.message, code: res.code });
+      return true;
     }
+    setNotice({ type: "error", message: res.message, code: res.code });
+    return false;
   }
 
   return (

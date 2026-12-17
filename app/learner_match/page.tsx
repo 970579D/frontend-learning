@@ -15,6 +15,22 @@ import { formatDateTime } from "@/app/lib/utils";
 
 type Notice = { type: "success" | "error"; message: string } | null;
 
+type CostRange = "all" | "100to300" | "300to500" | "500to800" | "over800";
+
+const COST_RANGES: Record<Exclude<CostRange, "all">, [number, number]> = {
+  "100to300": [100, 300],
+  "300to500": [300, 500],
+  "500to800": [500, 800],
+  over800: [800, Infinity],
+};
+
+function inRange(cost: number | null, range: CostRange): boolean {
+  if (range === "all") return true;
+  if (cost === null) return false;
+  const [min, max] = COST_RANGES[range];
+  return cost >= min && cost <= max;
+}
+
 function CoachCard({ coach, rank, learner }: { coach: MatchCoach; rank: number; learner: string }) {
   const lang = usePageLang("learner").match;
   const { labelOf } = useRequirementText();
@@ -94,6 +110,7 @@ export default function LearnerMatchPage() {
   const [items, setItems] = useState<LearnerMatch[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [tick, setTick] = useState(0);
+  const [costRange, setCostRange] = useState<CostRange>("all");
 
   useEffect(() => {
     if (!ready) return;
@@ -106,7 +123,7 @@ export default function LearnerMatchPage() {
 
     api.request_match_learner(user.username).then((res) => {
       if (cancelled) return;
-      if (isSuccess(res)) setItems(res.data ?? []);
+      if (isSuccess(res)) setItems([...(res.data ?? [])].sort((a, b) => Number(a.special) - Number(b.special)));
       else setNotice({ type: "error", message: res.message });
     });
 
@@ -124,6 +141,14 @@ export default function LearnerMatchPage() {
   }
 
   const username = user.username;
+  const hasNormal = items.some((r) => !r.special);
+  const costOptions = [
+    { value: "all", label: lang.match.costAll },
+    { value: "100to300", label: lang.match.cost100to300 },
+    { value: "300to500", label: lang.match.cost300to500 },
+    { value: "500to800", label: lang.match.cost500to800 },
+    { value: "over800", label: lang.match.costOver800 },
+  ];
 
   return (
     <div className="mx-auto mt-10 w-full max-w-3xl px-4 pb-16">
@@ -142,6 +167,23 @@ export default function LearnerMatchPage() {
         </button>
       </div>
 
+      {hasNormal && (
+        <div className="mb-4">
+          <select
+            value={costRange}
+            onChange={(e) => setCostRange(e.target.value as CostRange)}
+            aria-label={lang.match.costFilter}
+            className="rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-gray-200 outline-none focus:border-blue-500"
+          >
+            {costOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       {items.length === 0 ? (
         <p className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center text-gray-400">
           {lang.match.empty}{" "}
@@ -151,35 +193,38 @@ export default function LearnerMatchPage() {
         </p>
       ) : (
         <div className="flex flex-col gap-4">
-          {items.map((r) => (
-            <section
-              key={r.uuid}
-              className={`rounded-2xl border p-5 ${
-                r.special ? "border-red-900/60 bg-red-950/30" : "border-gray-800 bg-gray-900"
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-white">{current === "th" && r.skill_th ? r.skill_th : r.skill}</h2>
-                <span className="text-xs text-gray-500">
-                  {lang.match.requested(formatDateTime(r.create_date), r.special)}
-                </span>
-              </div>
+          {items.map((r) => {
+            const coaches = r.special ? r.coaches : r.coaches.filter((c) => inRange(c.cost, costRange));
+            return (
+              <section
+                key={r.uuid}
+                className={`rounded-2xl border p-5 ${
+                  r.special ? "border-red-900/60 bg-red-950/30" : "border-gray-800 bg-gray-900"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold text-white">{current === "th" && r.skill_th ? r.skill_th : r.skill}</h2>
+                  <span className="text-xs text-gray-500">
+                    {lang.match.requested(formatDateTime(r.create_date), r.special)}
+                  </span>
+                </div>
 
-              {r.description && <p className="mt-2 text-sm text-gray-400">{lang.match.learningFor(r.description)}</p>}
+                {r.description && <p className="mt-2 text-sm text-gray-400">{lang.match.learningFor(r.description)}</p>}
 
-              {r.coaches.length === 0 ? (
-                <p className="py-6 text-center text-sm text-gray-500">
-                  {lang.match.noCoach}
-                </p>
-              ) : (
-                <ul className={`mt-2 divide-y ${r.special ? "divide-red-900/40" : "divide-gray-800"}`}>
-                  {r.coaches.map((c, i) => (
-                    <CoachCard key={c.username} coach={c} rank={i + 1} learner={username} />
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
+                {coaches.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-gray-500">
+                    {r.coaches.length === 0 ? lang.match.noCoach : lang.match.costNoMatch}
+                  </p>
+                ) : (
+                  <ul className={`mt-2 divide-y ${r.special ? "divide-red-900/40" : "divide-gray-800"}`}>
+                    {coaches.map((c, i) => (
+                      <CoachCard key={c.username} coach={c} rank={i + 1} learner={username} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
 

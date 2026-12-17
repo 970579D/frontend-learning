@@ -10,6 +10,7 @@ type WizardProps<T extends Record<string, string>> = {
   title: string;
   questions: Question[];
   onFinish: (answers: T) => void;
+  confirmStep?: (key: string, value: string, next: () => void) => boolean;
 };
 
 const SEARCH_AFTER = 8;
@@ -35,6 +36,7 @@ export default function QuestionWizard<T extends Record<string, string>>({
   title,
   questions,
   onFinish,
+  confirmStep,
 }: WizardProps<T>) {
   const lang = usePageLang("wizard");
   const [step, setStep] = useState(0);
@@ -55,14 +57,19 @@ export default function QuestionWizard<T extends Record<string, string>>({
     e.preventDefault();
     if (!valid) return;
 
-    if (isLast) {
-      const cleaned = Object.fromEntries(
-        Object.entries(answers).map(([key, text]) => [key, text.trim()]),
-      );
-      onFinish(cleaned as T);
-      return;
-    }
-    setStep(step + 1);
+    const next = () => {
+      if (isLast) {
+        const cleaned = Object.fromEntries(
+          Object.entries(answers).map(([key, text]) => [key, text.trim()]),
+        );
+        onFinish(cleaned as T);
+        return;
+      }
+      setStep(step + 1);
+    };
+
+    if (confirmStep?.(question.key, value, next)) return;
+    next();
   }
 
   return (

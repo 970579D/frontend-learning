@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Pencil, XCircle } from "lucide-react";
 import type { AssessmentData, AttemptData } from "@/app/lib/api";
 import { useLanguage, usePageLang } from "@/app/lib/language";
 import { formatDateTime } from "@/app/lib/utils";
@@ -15,25 +15,31 @@ const badge = {
 type VerificationProps = {
   items: AssessmentData[];
   loading: boolean;
-  onSaveCost: (skill: string, cost: number) => Promise<void>;
+  onSaveCost: (skill: string, cost: number) => Promise<boolean>;
 };
 
 const costInputClass =
-  "w-32 rounded border border-gray-700 bg-gray-800 p-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500";
+  "w-28 rounded border border-gray-700 bg-gray-800 px-2 py-1.5 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500";
 
 export default function Verification({ items, loading, onSaveCost }: VerificationProps) {
   const lang = usePageLang("coach");
   const { lang: current } = useLanguage();
   const show = (en: string, th: string | null) => (current === "th" && th ? th : en);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [value, setValue] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function startEdit(a: AssessmentData) {
+    setEditing(a.uuid);
+    setValue(a.cost !== null ? String(a.cost) : "");
+  }
 
   async function saveCost(a: AssessmentData) {
-    const value = drafts[a.uuid] ?? (a.cost !== null ? String(a.cost) : "");
     if (value === "") return;
-    setSaving(a.uuid);
-    await onSaveCost(a.assessment_skill, Number(value));
-    setSaving(null);
+    setSaving(true);
+    const ok = await onSaveCost(a.assessment_skill, Number(value));
+    setSaving(false);
+    if (ok) setEditing(null);
   }
 
   if (loading) {
@@ -82,36 +88,62 @@ export default function Verification({ items, loading, onSaveCost }: Verificatio
                 </p>
 
                 {a.status === "pass" && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      saveCost(a);
-                    }}
-                    className={`mt-4 border-t pt-4 ${a.special ? "border-red-500/20" : "border-gray-800"}`}
-                  >
-                    <label className="text-sm text-gray-400">{lang.verification.cost}</label>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <input
-                        type="number"
-                        min={0}
-                        inputMode="numeric"
-                        className={costInputClass}
-                        placeholder={lang.verification.costPlaceholder}
-                        value={drafts[a.uuid] ?? (a.cost !== null ? String(a.cost) : "")}
-                        onChange={(e) => setDrafts({ ...drafts, [a.uuid]: e.target.value.replace(/\D/g, "") })}
-                        required
-                      />
-                      <span className="text-sm text-gray-400">{lang.verification.costUnit}</span>
-                      <button
-                        type="submit"
-                        disabled={saving === a.uuid}
-                        className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-500 disabled:opacity-50"
+                  <div className="mt-2 flex min-h-9 items-center text-sm">
+                    {editing === a.uuid ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          saveCost(a);
+                        }}
+                        className="flex flex-wrap items-center gap-2"
                       >
-                        {lang.verification.save}
-                      </button>
-                    </div>
-                    {a.cost === null && <p className="mt-1 text-xs text-gray-500">{lang.verification.costNotSet}</p>}
-                  </form>
+                        <input
+                          type="number"
+                          min={100}
+                          inputMode="numeric"
+                          className={costInputClass}
+                          placeholder={lang.verification.costPlaceholder}
+                          value={value}
+                          onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))}
+                          autoFocus
+                          required
+                        />
+                        <span className="text-gray-400">{lang.verification.costUnit}</span>
+                        <button
+                          type="submit"
+                          disabled={saving}
+                          className="rounded bg-blue-600 px-3 py-1.5 text-xs text-white hover:bg-blue-500 disabled:opacity-50"
+                        >
+                          {saving ? "..." : lang.verification.save}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => setEditing(null)}
+                          className="rounded border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800 disabled:opacity-50"
+                        >
+                          {lang.verification.cancel}
+                        </button>
+                      </form>
+                    ) : (
+                      <span className="flex items-center gap-1">
+                        <span className={a.cost !== null ? "text-gray-100" : "text-gray-500"}>
+                          {a.cost !== null
+                            ? `${a.cost.toLocaleString()} ${lang.verification.costUnit}`
+                            : lang.verification.costNotSet}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => startEdit(a)}
+                          aria-label={lang.verification.editCost}
+                          title={lang.verification.editCost}
+                          className="rounded-full p-1 text-gray-500 hover:bg-gray-800 hover:text-white"
+                        >
+                          <Pencil size={13} />
+                        </button>
+                      </span>
+                    )}
+                  </div>
                 )}
 
                 <details className="mt-3 text-sm">

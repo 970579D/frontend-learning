@@ -786,11 +786,12 @@ type CoachText = {
     noAttempts: string;
     pass: string;
     fail: string;
-    cost: string;
     costPlaceholder: string;
     costUnit: string;
     costNotSet: string;
+    editCost: string;
     save: string;
+    cancel: string;
   };
   match: {
     title: string;
@@ -877,11 +878,12 @@ const coachEn: CoachText = {
     noAttempts: "No attempts yet",
     pass: "Pass",
     fail: "Fail",
-    cost: "Cost for this skill",
     costPlaceholder: "e.g. 500",
-    costUnit: "THB per hour",
-    costNotSet: "Not set yet. Learners will not see your cost for this skill.",
+    costUnit: "baht / hour",
+    costNotSet: "Cost not set",
+    editCost: "Edit cost",
     save: "Save",
+    cancel: "Cancel",
   },
   match: {
     title: "Match",
@@ -977,11 +979,12 @@ const coachTh: CoachText = {
     noAttempts: "ยังไม่มีประวัติการสอบ",
     pass: "ผ่าน",
     fail: "ไม่ผ่าน",
-    cost: "ค่าสอนของทักษะนี้",
     costPlaceholder: "เช่น 500",
-    costUnit: "บาทต่อชั่วโมง",
-    costNotSet: "ยังไม่ได้ตั้งค่าสอน ผู้เรียนจะยังไม่เห็นค่าสอนของทักษะนี้",
+    costUnit: "บาท / ชั่วโมง",
+    costNotSet: "ยังไม่ได้ตั้งค่าสอน",
+    editCost: "แก้ไขค่าสอน",
     save: "บันทึก",
+    cancel: "ยกเลิก",
   },
   match: {
     title: "จับคู่",
@@ -1047,6 +1050,13 @@ const modalTh: ModalText = {
 
 type RequirementText = {
   wizardTitle: string;
+  consent: {
+    title: string;
+    message: string;
+    check: string;
+    confirm: string;
+    cancel: string;
+  };
   questions: Record<RequirementKey, string>;
   options: Record<string, string>;
   provinces: Record<string, string>;
@@ -1054,6 +1064,14 @@ type RequirementText = {
 
 const requirementEn: RequirementText = {
   wizardTitle: "Tell us what you need",
+  consent: {
+    title: "Parental consent",
+    message:
+      "If the learner is under 18 years old, learning requires consent from a parent or guardian. Please make sure you have received this consent.",
+    check: "I have read this and have consent from my parent or guardian",
+    confirm: "Confirm",
+    cancel: "Cancel",
+  },
   questions: {
     level: "What is your learning level?",
     learning_for: "What are you learning for?",
@@ -1097,6 +1115,14 @@ const requirementEn: RequirementText = {
 
 const requirementTh: RequirementText = {
   wizardTitle: "บอกเราว่าคุณต้องการเรียนแบบไหน",
+  consent: {
+    title: "การยินยอมจากผู้ปกครอง",
+    message:
+      "หากผู้เรียนอายุไม่ถึง 18 ปี การเรียนต้องได้รับความยินยอมจากผู้ปกครอง กรุณาตรวจสอบให้แน่ใจว่าได้รับความยินยอมแล้ว",
+    check: "ฉันได้อ่านแล้ว และได้รับความยินยอมจากผู้ปกครองแล้ว",
+    confirm: "ยืนยัน",
+    cancel: "ยกเลิก",
+  },
   questions: {
     level: "คุณเรียนอยู่ระดับไหน?",
     learning_for: "คุณเรียนเพื่ออะไร?",
@@ -1299,6 +1325,13 @@ type LearnerText = {
     course: string;
     cost: string;
     costValue: (cost: string) => string;
+    costFilter: string;
+    costAll: string;
+    cost100to300: string;
+    cost300to500: string;
+    cost500to800: string;
+    costOver800: string;
+    costNoMatch: string;
     place: string;
     mode: string;
     noDetail: string;
@@ -1355,8 +1388,15 @@ const learnerEn: LearnerText = {
     learningFor: (text) => `Learning for: ${text}`,
     noCoach: "No coach has passed this skill yet. Check again later.",
     course: "Course",
-    cost: "Cost",
-    costValue: (cost) => `${cost} THB per hour`,
+    cost: "Cost / hour",
+    costValue: (cost) => `${cost} baht`,
+    costFilter: "Cost / hour (normal skills)",
+    costAll: "All prices",
+    cost100to300: "100 - 300 baht",
+    cost300to500: "300 - 500 baht",
+    cost500to800: "500 - 800 baht",
+    costOver800: "800 baht and above",
+    costNoMatch: "No coach in this price range",
     place: "Place",
     mode: "Mode",
     noDetail: "This coach has not added details yet",
@@ -1413,8 +1453,15 @@ const learnerTh: LearnerText = {
     learningFor: (text) => `เป้าหมาย: ${text}`,
     noCoach: "ยังไม่มีผู้สอนที่สอบผ่านทักษะนี้ ลองกลับมาดูใหม่ภายหลัง",
     course: "คอร์ส",
-    cost: "ค่าสอน",
-    costValue: (cost) => `${cost} บาทต่อชั่วโมง`,
+    cost: "ค่าสอน / ชั่วโมง",
+    costValue: (cost) => `${cost} บาท`,
+    costFilter: "ค่าสอน / ชั่วโมง (ทักษะปกติ)",
+    costAll: "ทุกราคา",
+    cost100to300: "100 - 300 บาท",
+    cost300to500: "300 - 500 บาท",
+    cost500to800: "500 - 800 บาท",
+    costOver800: "800 บาทขึ้นไป",
+    costNoMatch: "ไม่มีผู้สอนในช่วงราคานี้",
     place: "สถานที่",
     mode: "รูปแบบ",
     noDetail: "ผู้สอนคนนี้ยังไม่ได้เพิ่มรายละเอียด",
@@ -1451,7 +1498,7 @@ const messageEn = {
   about_too_long: (p) => `About coach must be ${p.max} characters or fewer`,
   course_required: "Course description is required",
   course_too_long: (p) => `Course description must be ${p.max} characters or fewer`,
-  cost_out_of_range: (p) => `Cost must be between 0 and ${p.max}`,
+  cost_out_of_range: (p) => `Cost must be between ${p.min ?? 0} and ${p.max}`,
   login_success: "Login success",
   login_exists: "Login already exists",
   login_invalid: "User does not exist or password does not match",
@@ -1563,7 +1610,7 @@ const messageTh: MessageText = {
   about_too_long: (p) => `คำแนะนำตัวต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
   course_required: "กรุณาอธิบายคอร์สที่จะสอน",
   course_too_long: (p) => `รายละเอียดคอร์สต้องยาวไม่เกิน ${p.max} ตัวอักษร`,
-  cost_out_of_range: (p) => `ค่าสอนต้องอยู่ระหว่าง 0 ถึง ${p.max}`,
+  cost_out_of_range: (p) => `ค่าสอนต้องอยู่ระหว่าง ${p.min ?? 0} ถึง ${p.max}`,
   login_success: "เข้าสู่ระบบสำเร็จ",
   login_exists: "บัญชีนี้เข้าสู่ระบบอยู่แล้ว",
   login_invalid: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
